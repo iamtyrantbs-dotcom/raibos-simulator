@@ -2,12 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Raibos Simulator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pixel.css">
 </head>
 <body>
     <!-- Toast Notifications Container -->
@@ -24,14 +22,14 @@
                 <div style="display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap;">
                     <div id="rebirth-badge" class="rebirth-badge" style="display: none; margin-top: 0;">Rebirth: <span id="rebirth-count-disp">0</span></div>
                     <div class="bgm-controller" style="display: flex; align-items: center; gap: 6px; background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.25); padding: 3px 10px; border-radius: 12px; backdrop-filter: blur(5px);">
-                        <button id="bgm-toggle-btn" class="action-btn" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 242, 255, 0.15); border: 1px solid var(--accent-primary); color: #fff; cursor: pointer;">🎵 BGM: OFF</button>
+                        <button id="bgm-toggle-btn" class="action-btn" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 242, 255, 0.15); border: 1px solid var(--accent-primary); color: #fff; cursor: pointer;">BGM: OFF</button>
                         <select id="bgm-track-select" style="background: rgba(0, 15, 30, 0.85); border: 1px solid rgba(0, 210, 255, 0.4); color: var(--accent-primary); font-size: 0.75rem; border-radius: 6px; padding: 2px 4px; cursor: pointer;">
                             <option value="track3" selected>👾 8-Bit Arcade</option>
                             <option value="track2">🌌 Cosmic Ambient</option>
                         </select>
                         <input type="range" id="bgm-volume" min="0" max="1" step="0.05" value="0.3" style="width: 55px; height: 4px; cursor: pointer; accent-color: var(--accent-primary);" title="Volume">
                     </div>
-                    <button id="lang-toggle-btn" class="action-btn" style="padding: 2px 10px; font-size: 0.75rem; border-radius: 12px; background: rgba(0, 210, 255, 0.15); border: 1px solid var(--accent-primary); color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="언어 변경 / Change Language">🌐 <span id="lang-btn-text">한국어</span></button>
+                    <button id="lang-toggle-btn" class="action-btn" style="padding: 2px 10px; font-size: 0.75rem; border-radius: 12px; background: rgba(0, 210, 255, 0.15); border: 1px solid var(--accent-primary); color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="언어 변경 / Change Language"><span id="lang-btn-text">한국어</span></button>
                 </div>
                 <audio id="game-bgm" loop preload="none" src="bgm.mp3"></audio>
             </div>
@@ -60,21 +58,20 @@
         <main class="main-content">
             <!-- Left: Clicker Area -->
             <section class="clicker-area">
-                <div class="clicker-glow" id="clicker-glow"></div>
                 <!-- The target button -->
-                <button id="raibos-button" class="raibos-btn">
-                    <div class="raibos-face">R</div>
+                <button id="raibos-button" class="raibos-btn" aria-label="Raibos">
+                    
                 </button>
 
                 <!-- Active Skills Section (Positioned under Click Button) -->
                 <div id="active-skills-wrapper" style="width: 100%; max-width: 360px; background: rgba(0, 15, 30, 0.75); border: 1px solid rgba(0, 242, 255, 0.3); border-radius: 14px; padding: 12px; backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 10px; z-index: 5;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 242, 255, 0.2); padding-bottom: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 1.1rem;">⚡</span>
+                            
                             <span id="active-skills-header-title" style="font-weight: 800; font-size: 0.85rem; color: #00f2ff; letter-spacing: 0.5px;">ACTIVE SKILLS</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem;">
-                            <span style="color: #aaa;">Pulls:</span>
+                            <span id="skill-pulls-label" style="color: #aaa;">Pulls</span>
                             <span id="skill-charges-count" style="color: #ffcc00; font-weight: bold; font-size: 0.9rem;">0</span>
                             <span style="color: #555;">|</span>
                             <span id="skill-timer-label" style="color: #888;">+1 in:</span>
@@ -84,7 +81,7 @@
 
                     <div style="display: flex; gap: 8px;">
                         <button id="skill-pull-btn" class="action-btn" style="flex: 1; padding: 6px 10px; font-size: 0.8rem; background: linear-gradient(135deg, rgba(0, 242, 255, 0.2), rgba(121, 40, 202, 0.3)); border: 1px solid #00f2ff; color: #fff; font-weight: bold; border-radius: 8px; cursor: pointer;">
-                            🎲 <span id="skill-pull-btn-text">Extract Skill (1 Charge)</span>
+                            <span id="skill-pull-btn-text">Extract Skill (1 Charge)</span>
                         </button>
                     </div>
 
@@ -96,19 +93,20 @@
 
             <!-- Right: Upgrades / Shop -->
             <aside class="shop-area panel">
+                <button id="shop-toggle" aria-label="상점 크기 바꾸기"></button>
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 255, 170, 0.2); margin-bottom: 20px; padding-bottom: 10px;">
                     <h2 class="panel-title" style="margin-bottom: 0; border: none;">메뉴</h2>
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <button id="tutorial-replay-btn" class="action-btn" style="background: rgba(0, 242, 255, 0.15); border: 1px solid #00f2ff; color: #00f2ff; padding: 5px 12px; font-size: 0.8rem; font-weight: bold; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 4px;" title="튜토리얼 다시 보기">
-                            📖 <span id="tutorial-btn-text">튜토리얼 다시 보기</span>
+                            <span id="tutorial-btn-text">튜토리얼 다시 보기</span>
                         </button>
-                        <button id="hard-reset-btn" class="action-btn" style="background: rgba(255,0,0,0.2); border: 1px solid #ff3333; color: #ff5555; padding: 5px 10px; font-size: 0.8rem; font-weight: bold;">전체 초기화 ⚠️</button>
+                        <button id="hard-reset-btn" class="action-btn" style="background: rgba(255,0,0,0.2); border: 1px solid #ff3333; color: #ff5555; padding: 5px 10px; font-size: 0.8rem; font-weight: bold;">전체 초기화</button>
                     </div>
                 </div>
                 <div class="tabs">
                     <button class="tab active" data-target="click-upgrades">Click</button>
                     <button class="tab" data-target="idle-upgrades">Idle</button>
-                    <button class="tab" data-target="asteroid-gacha-panel" style="color: #ff55ff; font-weight: bold; text-shadow: 0 0 10px #ff55ff;">Gacha ☄️</button>
+                    <button class="tab" data-target="asteroid-gacha-panel" style="color: #ff55ff; font-weight: bold; text-shadow: 0 0 10px #ff55ff;">Gacha</button>
                     <button class="tab" data-target="rebirth-panel" style="color: #ffaa00;">Rebirth</button>
                     <button class="tab" data-target="achievements-panel">Trophies</button>
                     <button class="tab" data-target="invasion-panel" style="color: #00f2ff; font-weight: bold; text-shadow: 0 0 10px cyan;">Invasion</button>
@@ -163,9 +161,9 @@
                         <h3>Ascend to Next Realm</h3>
                         <p>Ascending resets your current progress but grants <span style="color:#ffaa00; font-weight:bold;">Rebirth Points</span> which multiply all future gains.</p>
                         <div class="rebirth-stats" style="display: flex; flex-direction: column; gap: 6px;">
-                            <div>Current Points: <span id="current-rp">0</span></div>
-                            <div>Points to Earn: <span id="earn-rp" style="color: var(--accent-glow);">0</span></div>
-                            <div style="font-size: 0.9rem; color: #aaa;">Entry Requirement: <span id="rebirth-req-disp" style="color: #00f2ff; font-weight: bold;">1M Raibos</span></div>
+                            <div><span id="current-rp-label">Current Points: </span><span id="current-rp">0</span></div>
+                            <div><span id="earn-rp-label">Points to Earn: </span><span id="earn-rp" style="color: var(--accent-glow);">0</span></div>
+                            <div style="font-size: 0.9rem; color: #aaa;"><span id="rebirth-req-label">Entry Requirement: </span><span id="rebirth-req-disp" style="color: #00f2ff; font-weight: bold;">1M Raibos</span></div>
                         </div>
                         <button id="rebirth-btn" class="action-btn">REBIRTH NOW</button>
                     </div>
@@ -251,7 +249,7 @@
     
     <!-- Time Skip (Golden Raibos) Element -->
     <div id="chrono-raibos" style="display: none; position: absolute; font-size: 3rem; cursor: pointer; z-index: 9999; filter: drop-shadow(0 0 20px gold); animation: floatPop 2s ease-in-out infinite;">
-        ⏳
+        <i class="pxi" style="background-position:-960px -256px"></i>
     </div>
     
     <!-- Modal for Offline Progress -->
@@ -334,7 +332,7 @@
                 <p id="tut-desc" class="tut-dialog-text"></p>
                 <div id="tut-target-hint" class="tut-action-callout">
                     <span class="tut-pulse-dot"></span>
-                    <span id="tut-hint-text">중앙의 R 버튼을 클릭해보세요!</span>
+                    <span id="tut-hint-text">중앙의 행성을 클릭해보세요!</span>
                 </div>
             </div>
 
@@ -355,6 +353,7 @@
         </div>
     </div>
 
+    <script src="pixel.js"></script>
     <script src="main.js"></script>
 </body>
 </html>

@@ -2771,7 +2771,7 @@ const i18n = {
         localStorage.setItem('raibos_lang', this.lang);
         this.apply();
         showToast(
-            this.lang === 'ko' ? '🌐 언어 변경' : '🌐 Language Changed',
+            this.lang === 'ko' ? '언어 변경' : 'Language Changed',
             this.lang === 'ko' ? '한국어로 변경되었습니다.' : 'Switched to English.'
         );
     },
@@ -2785,13 +2785,13 @@ const i18n = {
             global_mult: 'Global Multiplier',
             rebirth_badge: 'Rebirth: ',
             menu: 'Menu',
-            hard_reset_btn: 'Hard Reset ⚠️',
+            hard_reset_btn: 'Hard Reset',
             hard_reset_confirm: 'Are you sure you want to RESET EVERYTHING? All your progress, RP, constellation, asteroids and invasion data will be permanently wiped!',
             
             // Tabs
             tab_click: 'Click',
             tab_idle: 'Idle',
-            tab_gacha: 'Gacha ☄️',
+            tab_gacha: 'Gacha',
             tab_rebirth: 'Rebirth',
             tab_trophies: 'Trophies',
             tab_invasion: 'Invasion',
@@ -2867,13 +2867,13 @@ const i18n = {
             global_mult: '전역 배수',
             rebirth_badge: '환생: ',
             menu: '메뉴',
-            hard_reset_btn: '전체 초기화 ⚠️',
+            hard_reset_btn: '전체 초기화',
             hard_reset_confirm: '정말 모든 데이터를 초기화하시겠습니까? 보유 라이보스, 환생 포인트, 별자리 스킬, 소행성 및 침략 데이터가 영구적으로 삭제됩니다!',
 
             // Tabs
             tab_click: '클릭',
             tab_idle: '방치 (자동)',
-            tab_gacha: '소행성 ☄️',
+            tab_gacha: '소행성',
             tab_rebirth: '환생',
             tab_trophies: '업적',
             tab_invasion: '행성 침략',
@@ -3348,19 +3348,42 @@ function getUpgradeCost(upg) {
     // Global Cost Reduction from Regions (scaled by Multiverse)
     let costReduction = 0;
     const allConquered = Array.from(new Set([...(gameState.invasion.conqueredRegions || []), ...(gameState.invasion.retainedConqueredRegions || [])]));
-    const dimAnchor = getConstellationEffect('c_buff_nerf_shield') || 1;
-    const multiverseScale = (1 + 0.5 * ((gameState.multiverse || 1) - 1)) * dimAnchor;
     allConquered.forEach(regionId => {
         const region = getAllRegions().find(r => r.id === regionId);
-        if (region && region.type === 'cost') costReduction += region.value * multiverseScale;
+        if (region && region.type === 'cost') costReduction += region.value;
     });
     
     // Constellation Cost Reduction (c_cost & c_t13_quantum_god)
     const constelCostMult = (getConstellationEffect('c_cost') || 1) * (getConstellationEffect('c_t13_quantum_god') || 1);
 
-    scaling = Math.max(1.05, scaling - costReduction);
+    scaling = 1 + (scaling - 1) * (1 - Math.min(0.6, costReduction));
     
     return Math.floor(upg.baseCost * Math.pow(scaling, level) * constelCostMult);
+}
+
+// 우주 저항: 배수가 10^start 를 넘으면 그 위로는 자릿수가 완만하게 늘어난다.
+// 항상 증가하므로 강화가 손해가 되는 일은 없다.
+function softcap(x, start, power) {
+    if (!(x > 0)) return 0;
+    const digits = Math.log10(Math.min(x, 1e300));
+    return digits <= start ? x : Math.pow(10, start - 1 + Math.pow(digits - start + 1, power));
+}
+const BALANCE = { prod: [2, 0.6], rp: [1, 0.5], energy: [0.5, 0.5] };
+
+// 멀티버스가 오를 때마다 지역 보상 +10%
+function getRegionBuffScale() {
+    return 1 + 0.1 * ((gameState.multiverse || 1) - 1);
+}
+
+// 같은 업그레이드를 25, 50, 100, 200... 레벨까지 올리면 생산량이 2배씩 오른다
+const UPGRADE_MILESTONES = [25, 50, 100, 200, 300, 400, 500];
+function getMilestoneMult(level) {
+    let m = 1;
+    for (const goal of UPGRADE_MILESTONES) if (level >= goal) m *= 2;
+    return m;
+}
+function getNextMilestone(level) {
+    return UPGRADE_MILESTONES.find(goal => goal > level) || null;
 }
 
 function getAllRegions() {
@@ -3404,8 +3427,22 @@ function getPointsToEarn(total) {
     if (total < REBIRTH_MIN_REQ) return 0;
     // 1M -> 10 RP, 10M -> 28 RP, 100M -> 79 RP, 1B -> 223 RP, 100B -> 1,778 RP, 1T -> 5,011 RP...
     let base = total / REBIRTH_MIN_REQ;
-    let points = 10 * Math.pow(base, 0.45);
+    let points = 10 * Math.pow(Math.min(base, 1e6), 0.45);
+    if (base > 1e6) points *= Math.pow(Math.min(base, 1e18) / 1e6, 0.2);
+    if (base > 1e18) points *= Math.pow(base / 1e18, 0.1);
     return Math.floor(points);
+}
+
+// 점령지의 환생 포인트 보상: 더해서 합친 뒤 완만하게 적용
+function getRegionRpBonus() {
+    const ids = new Set([...(gameState.invasion.conqueredRegions || []), ...(gameState.invasion.retainedConqueredRegions || [])]);
+    let sum = 0;
+    getAllRegions().forEach(r => {
+        if (!ids.has(r.id)) return;
+        if (r.type === 'rp') sum += r.value;
+        if (r.type === 'rp_mult') sum += r.value - 1;
+    });
+    return 1 + Math.sqrt(sum) * 0.5;
 }
 
 function getAsteroidBuffs() {
@@ -3470,7 +3507,7 @@ function getGlobalMultiplier() {
 
     // Multiverse scaling for region rewards (Multiverse 2부터 50%씩 증가: MV1=1.0, MV2=1.5, MV3=2.0...)
     const dimAnchor = getConstellationEffect('c_buff_nerf_shield') || 1;
-    const multiverseScale = (1 + 0.5 * ((gameState.multiverse || 1) - 1)) * dimAnchor;
+    const multiverseScale = getRegionBuffScale() * dimAnchor;
 
     // Regional Multipliers (Current Multiverse conquered + Past Multiverse retained non-energy)
     const currentConquered = gameState.invasion.conqueredRegions || [];
@@ -3501,9 +3538,11 @@ function recalculatePowers() {
     let cp = 1;
     let ip = 0;
     
-    clickUpgrades.forEach(u => { cp += u.value * (gameState.upgradeLevels[u.id] || 0); });
-    idleUpgrades.forEach(u => { ip += u.value * (gameState.upgradeLevels[u.id] || 0); });
+    clickUpgrades.forEach(u => { const lv = gameState.upgradeLevels[u.id] || 0; cp += u.value * lv * getMilestoneMult(lv); });
+    idleUpgrades.forEach(u => { const lv = gameState.upgradeLevels[u.id] || 0; ip += u.value * lv * getMilestoneMult(lv); });
     
+    const baseClick = cp, baseIdle = ip;
+
     // Apply Super Click & Super Idle & High-tier Skills & Asteroid Buffs
     const astBuffs = getAsteroidBuffs();
     const clickBoost = (getConstellationEffect('c_click') || 1) * (getConstellationEffect('c_super_click') || 1) * (getConstellationEffect('c_t8_click_fury') || 1) * (getConstellationEffect('c_t12_stellar_fusion') || 1) * (getConstellationEffect('c_t17_transcendence') || 1) * astBuffs.click;
@@ -3512,7 +3551,7 @@ function recalculatePowers() {
     ip *= idleBoost;
 
     const dimAnchor = getConstellationEffect('c_buff_nerf_shield') || 1;
-    const multiverseScale = (1 + 0.5 * ((gameState.multiverse || 1) - 1)) * dimAnchor;
+    const multiverseScale = getRegionBuffScale() * dimAnchor;
     const currentConquered = gameState.invasion.conqueredRegions || [];
     const retainedConquered = gameState.invasion.retainedConqueredRegions || [];
     const allConquered = Array.from(new Set([...currentConquered, ...retainedConquered]));
@@ -3530,8 +3569,11 @@ function recalculatePowers() {
     const mult = getGlobalMultiplier();
     
     const syncBonus = getConstellationEffect('c_click_idle_sync') || 0;
-    gameState.idlePower = ip * mult;
-    gameState.clickPower = (cp + ip * syncBonus) * mult;
+    // ip, cp = 업그레이드 합계 x 강화 배수. 강화 배수 전체에 우주 저항을 적용한다.
+    const idleMult = softcap((baseIdle > 0 ? ip / baseIdle : 1) * mult, ...BALANCE.prod);
+    const clickMult = softcap(cp / baseClick * mult, ...BALANCE.prod);
+    gameState.idlePower = baseIdle * idleMult;
+    gameState.clickPower = baseClick * clickMult + gameState.idlePower * syncBonus;
 }
 
 
@@ -3777,6 +3819,7 @@ function activateActiveSkill(skillId) {
 
     gameState.activeSkills.totalSkillsUsed = (gameState.activeSkills.totalSkillsUsed || 0) + 1;
 
+    if (window.PixelScene) PixelScene.skill();
     if (skill.onActivate) {
         skill.onActivate();
     }
@@ -3841,6 +3884,11 @@ function updateSkillsUI() {
         unlockedIds.slice(0, 2).forEach(id => gameState.activeSkills.equipped.push(id));
     }
 
+    const koSkills = i18n.lang === 'ko';
+    setText(document.getElementById('active-skills-header-title'), koSkills ? '액티브 스킬' : 'ACTIVE SKILLS');
+    setText(document.getElementById('skill-pulls-label'), koSkills ? '뽑기' : 'Pulls');
+    setText(document.getElementById('skill-timer-label'), koSkills ? '다음 +1' : '+1 in');
+    setText(document.getElementById('skill-pull-btn-text'), koSkills ? '스킬 뽑기 (1회 소모)' : 'Extract Skill (1 Charge)');
     if (chargesDisp) chargesDisp.innerText = gameState.activeSkills.charges || 0;
     if (timerDisp) {
         const remaining = Math.max(0, 30 - (gameState.activeSkills.timer || 0));
@@ -3990,7 +4038,7 @@ function getGachaCost() {
 }
 
 function getMultiverseEnergyScale() {
-    const rawMultiverseScale = Math.pow(1.35, (gameState.multiverse || 1) - 1);
+    const rawMultiverseScale = Math.pow(1.9, (gameState.multiverse || 1) - 1);
     const costMitigation = getConstellationEffect('c_multiverse_cost_mitigation') || 1;
     return 1 + (rawMultiverseScale - 1) * costMitigation;
 }
@@ -4100,7 +4148,7 @@ function updateGachaUI() {
     }
 
     const container = document.getElementById('asteroid-inventory');
-    if (container) {
+    if (container && !isUnchanged('ast', JSON.stringify((gameState.asteroids && gameState.asteroids.inventory) || {}) + i18n.lang)) {
         container.innerHTML = '';
         let hasAny = false;
 
@@ -4139,6 +4187,7 @@ function updateUI() {
     elements.perSec.innerText = formatNumber(gameState.idlePower);
     elements.perClick.innerText = formatNumber(gameState.clickPower);
     const gm = getGlobalMultiplier();
+    elements.globalMult.title = i18n.lang === 'ko' ? '배수가 커질수록 우주 저항으로 실제 효과는 완만하게 늘어납니다' : 'Cosmic drag: very large multipliers grow more slowly';
     elements.globalMult.innerText = 'x' + (gm >= 1000 ? formatNumber(gm) : gm.toFixed(2));
     
     if (gameState.rebirthPoints > 0) {
@@ -4148,21 +4197,48 @@ function updateUI() {
         elements.rebirthBadge.style.display = 'none';
     }
 
-    [...clickUpgrades, ...idleUpgrades].forEach(upg => {
-        const itemEl = document.getElementById(`upg-${upg.id}`);
-        if (itemEl) {
-            const cost = getUpgradeCost(upg);
-            itemEl.querySelector('.upgrade-cost').innerText = formatNumber(cost);
-            itemEl.querySelector('.upgrade-level').innerText = `Lv. ${gameState.upgradeLevels[upg.id] || 0}`;
-            itemEl.className = `upgrade-item ${gameState.raibos >= cost ? '' : 'disabled'}`;
-        }
-    });
-
+    if (isPanelOpen('click-upgrades')) refreshUpgradeList(clickUpgrades);
+    if (isPanelOpen('idle-upgrades')) refreshUpgradeList(idleUpgrades);
     updateRebirthUI();
-    renderAchievements();
-    updateInvasionUI();
+    if (isPanelOpen('achievements-panel')) renderAchievements();
+    if (isPanelOpen('invasion-panel')) updateInvasionUI();
     updateGachaUI();
 }
+
+const panelCache = {};
+function isPanelOpen(id) {
+    const el = panelCache[id] || (panelCache[id] = document.getElementById(id));
+    return !!el && el.classList.contains('active');
+}
+function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+// 내용이 그대로면 목록을 다시 만들지 않는다 (매 프레임 재생성 방지)
+const renderSignatures = {};
+function isUnchanged(key, signature) {
+    if (renderSignatures[key] === signature) return true;
+    renderSignatures[key] = signature;
+    return false;
+}
+// 다음 목표 세 개까지만 보여 준다
+function refreshUpgradeList(list) {
+    let lastOwned = -1;
+    list.forEach((upg, i) => { if (gameState.upgradeLevels[upg.id] > 0) lastOwned = i; });
+    list.forEach((upg, i) => {
+        const itemEl = upg._el && upg._el.isConnected ? upg._el : (upg._el = document.getElementById(`upg-${upg.id}`));
+        if (!itemEl) return;
+        const visible = i <= lastOwned + 3;
+        const cost = visible ? getUpgradeCost(upg) : 0;
+        const level = gameState.upgradeLevels[upg.id] || 0;
+        const cls = 'upgrade-item' + (visible ? '' : ' unseen') + (gameState.raibos >= cost ? '' : ' disabled') + (level > 0 ? ' owned' : '');
+        if (itemEl.className !== cls) itemEl.className = cls;
+        if (!visible) return;
+        setText(itemEl.querySelector('.upgrade-cost'), formatNumber(cost));
+        const next = level > 0 ? getNextMilestone(level) : null;
+        setText(itemEl.querySelector('.upgrade-level'), next ? `Lv. ${level}  (${next} → x2)` : `Lv. ${level}`);
+    });
+}
+
+// 이웃한 아이콘끼리 색이 겹치지 않게 섞는다
+function getIconRow(i) { return (i * 3 + Math.floor(i / 10)) % 7; }
 
 function createUpgradeElement(upg, isClick) {
     const div = document.createElement('div');
@@ -4170,7 +4246,10 @@ function createUpgradeElement(upg, isClick) {
     div.className = 'upgrade-item';
     const uName = i18n.getUpgradeName(upg);
     const uDesc = i18n.getUpgradeDesc(upg);
+    const iconIndex = (isClick ? clickUpgrades : idleUpgrades).indexOf(upg);
+    const iconCol = (isClick ? 0 : 10) + iconIndex % 10, iconRow = getIconRow(iconIndex);
     div.innerHTML = `
+        <i class="pxi" style="background-position:-${iconCol * 64}px -${iconRow * 64}px"></i>
         <div class="upgrade-info">
             <span class="upgrade-name">${uName}</span>
             <span class="upgrade-desc">${uDesc}</span>
@@ -4215,6 +4294,7 @@ function buyUpgrade(upg) {
         gameState.upgradeLevels[upg.id] = (gameState.upgradeLevels[upg.id] || 0) + 1;
         recalculatePowers();
         updateUI();
+        if (window.PixelScene) PixelScene.buy(document.getElementById(`upg-${upg.id}`));
         saveGame();
     }
 }
@@ -4234,17 +4314,21 @@ function buyUpgradeMax(upg) {
     if (bought > 0) {
         recalculatePowers();
         updateUI();
+        if (window.PixelScene) PixelScene.buy(document.getElementById(`upg-${upg.id}`));
         saveGame();
     }
 }
 
-elements.btn.addEventListener('mousedown', (e) => {
+elements.btn.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    let critical = false;
     let earned = gameState.clickPower;
 
     // Nova Burst (c_click_multiplier_spike: chance to double click power)
     const spikeChance = getConstellationEffect('c_click_multiplier_spike') || 0;
     if (spikeChance > 0 && Math.random() < spikeChance) {
         earned *= 2;
+        critical = true;
     }
 
     // Active Skill Effects on Click
@@ -4259,19 +4343,16 @@ elements.btn.addEventListener('mousedown', (e) => {
     gameState.totalRaibos += earned;
     gameState.totalClicks += 1;
     
-    // Animate Glow
-    elements.glow.style.transform = `scale(${1 + Math.random()*0.5})`;
-    elements.glow.style.opacity = '0.3';
-    setTimeout(() => { elements.glow.style.transform = 'scale(1)'; elements.glow.style.opacity = '0.1'; }, 100);
-
-    createFloatingText(e, earned);
+    if (window.PixelScene) PixelScene.click(e.clientX, e.clientY, critical);
+    createFloatingText(e, earned, critical);
     checkAchievements();
     updateUI();
 });
 
-function createFloatingText(e, amount) {
+function createFloatingText(e, amount, critical) {
+    if (elements.particles.childElementCount > 24) elements.particles.firstElementChild.remove();
     const text = document.createElement('div');
-    text.className = 'floating-text';
+    text.className = critical ? 'floating-text critical' : 'floating-text';
     text.innerText = `+${formatNumber(amount)}`;
     
     let x, y;
@@ -4311,6 +4392,7 @@ function checkAchievements() {
 }
 
 function renderAchievements() {
+    if (isUnchanged('ach', gameState.achievements.length + i18n.lang)) return;
     elements.achievementsList.innerHTML = '';
     achievementsData.forEach(ach => {
         const isUnlocked = gameState.achievements.includes(ach.id);
@@ -4341,6 +4423,7 @@ function showToast(title, body) {
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.innerHTML = `<span class="toast-title">${title}</span><span class="toast-body">${body}</span>`;
+    while (elements.toastCont.childElementCount >= 3) elements.toastCont.firstElementChild.remove();
     elements.toastCont.appendChild(toast);
     setTimeout(() => {
         toast.style.opacity = '0';
@@ -4353,6 +4436,10 @@ function updateRebirthUI() {
     let pointsToEarn = getPointsToEarn(gameState.totalRaibos);
     document.getElementById('current-rp').innerText = formatNumber(gameState.rebirthPoints);
     document.getElementById('earn-rp').innerText = "+" + formatNumber(pointsToEarn);
+    const koRb = i18n.lang === 'ko';
+    setText(document.getElementById('current-rp-label'), koRb ? '보유 포인트: ' : 'Current Points: ');
+    setText(document.getElementById('earn-rp-label'), koRb ? '획득 예정: ' : 'Points to Earn: ');
+    setText(document.getElementById('rebirth-req-label'), koRb ? '환생 조건: ' : 'Entry Requirement: ');
 
     const reqDisp = document.getElementById('rebirth-req-disp');
     if (reqDisp) {
@@ -4384,7 +4471,7 @@ document.getElementById('rebirth-btn').addEventListener('click', () => {
         const rpMult = (getConstellationEffect('c_rp') || 1) * (getConstellationEffect('c_t9_rp_overflow') || 1) * (getConstellationEffect('c_t12_singularity_harvester') || 1) * (getConstellationEffect('c_t18_omniverse_warp') || 1) * (getConstellationEffect('c_t19_godhead_harvest') || 1) * astBuffs.rp;
         const regionBonus = getConstellationEffect('c_region_rp') || 0;
         const regionBonusRP = regionBonus * (gameState.invasion.conqueredRegions.length || 0);
-        const totalEarnedRP = Math.floor((earned + regionBonusRP) * rpMult);
+        const totalEarnedRP = Math.floor((earned + regionBonusRP) * softcap(rpMult * getRegionRpBonus(), ...BALANCE.rp));
         gameState.rebirthPoints += totalEarnedRP;
         gameState.rebirthCount = (gameState.rebirthCount || 0) + 1;
 
@@ -4414,14 +4501,14 @@ document.getElementById('rebirth-btn').addEventListener('click', () => {
         saveGame();
         
         // Visual effect
-        document.body.style.background = 'white';
-        setTimeout(() => { document.body.style.background = ''; }, 500);
+        if (window.PixelScene) PixelScene.rebirth();
         showToast(i18n.t('rebirth_toast_title'), i18n.t('rebirth_toast_desc').replace('{0}', formatNumber(totalEarnedRP)));
     }
 });
 
 // Loop & Events
 let lastTime = performance.now();
+let lastUiUpdate = 0;
 let autoInvTimer = 0;
 let timeSkipTimer = 0;
 let autoGachaTimer = 0;
@@ -4514,18 +4601,19 @@ function gameLoop(currentTime) {
     const rawMax = Math.floor((currentPlanetData ? currentPlanetData.energyMax : 10000) * mvEnergyScale);
     const darkEnergyBoost = (getConstellationEffect('c_t9_energy_overload') || 1) * (getConstellationEffect('c_t10_cosmic_battery_overcharge') || 1) * (getConstellationEffect('c_t16_dark_energy_hyperdrive') || 1) * (getConstellationEffect('c_t20_infinity_overlord') || 1);
     const maxE = Math.floor(rawMax * (getConstellationEffect('c_energy_max') || 1) * darkEnergyBoost * astBuffs.energyMax);
-    const regenMultiplier = (getConstellationEffect('c_energy_regen_mult') || 1) * darkEnergyBoost * astBuffs.energyRegen;
+    const regenMultiplier = softcap((getConstellationEffect('c_energy_regen_mult') || 1) * darkEnergyBoost * astBuffs.energyRegen, ...BALANCE.energy);
     const baseRegen = ((currentPlanetData ? currentPlanetData.energyRegen : 25) + getConstellationEffect('c_regen') + (getConstellationEffect('c_conquest_energy_mastery') || 0)) * regenMultiplier;
     gameState.invasion.energyMax = maxE;       // enforce to fix legacy saves
     gameState.invasion.energyRegen = baseRegen; // enforce to fix legacy saves
 
-    let regen = baseRegen;
+    let regenBonus = 1;
     gameState.invasion.conqueredRegions.forEach(rid => {
         const r = getAllRegions().find(x => x.id === rid);
-        if (r && r.type === 'energy') regen *= (1 + r.value);                  // e.g. +50% regen
-        if (r && r.type === 'energy_mult') regen *= (1 + (r.value - 1) * 0.5); // halved multiplier boost (e.g. x2 -> x1.5)
+        if (r && r.type === 'energy') regenBonus *= (1 + r.value);                  // e.g. +50% regen
+        if (r && r.type === 'energy_mult') regenBonus *= (1 + (r.value - 1) * 0.5); // halved multiplier boost (e.g. x2 -> x1.5)
     });
 
+    const regen = baseRegen * softcap(regenBonus, ...BALANCE.energy);
     gameState.invasion.energy = Math.min(maxE, (gameState.invasion.energy || 0) + regen * dt);
 
     if (gameState.idlePower > 0) {
@@ -4534,8 +4622,9 @@ function gameLoop(currentTime) {
         gameState.totalRaibos += gain;
         
         if (Math.random() < 0.05) checkAchievements();
-        updateUI();
-    } else {
+    }
+    if (currentTime - lastUiUpdate >= 100) {
+        lastUiUpdate = currentTime;
         updateUI();
     }
     
@@ -4838,7 +4927,6 @@ function updateInvasionUI() {
     if (!planet) return;
 
     const multiverseScale = getMultiverseEnergyScale();
-    gameState.invasion.energyMax = Math.floor(planet.energyMax * multiverseScale);
 
     document.getElementById('planet-name').innerText = `${i18n.getPlanetName(planet)} (MV ${gameState.multiverse || 1})`;
     document.getElementById('planet-name').style.color = planet.color;
@@ -4893,7 +4981,7 @@ function updateInvasionUI() {
 
     const energy = gameState.invasion.energy;
     const maxEnergy = gameState.invasion.energyMax;
-    document.getElementById('energy-value').innerText = `${Math.floor(energy)} / ${maxEnergy}`;
+    document.getElementById('energy-value').innerText = `${formatNumber(Math.floor(energy))} / ${formatNumber(maxEnergy)}`;
     document.getElementById('energy-bar-fill').style.width = `${Math.min(100, (energy / maxEnergy) * 100)}%`;
 
     // Planet Status text update
@@ -4922,7 +5010,8 @@ function updateInvasionUI() {
 
     // Dynamic map generation
     const mapSvg = document.getElementById('invasion-map-svg');
-    if (mapSvg) {
+    const mapChanged = !isUnchanged('map', [planet.name, gameState.multiverse, selectedRegionId, i18n.lang, gameState.invasion.conqueredRegions.join(), getConstellationEffect('c_invasion_cost'), getConstellationEffect('c_t13_hyper_conquest_efficiency')].join('|'));
+    if (mapSvg && mapChanged) {
         mapSvg.innerHTML = '';
         planet.regions.forEach(r => {
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -4943,14 +5032,13 @@ function updateInvasionUI() {
                 selectRegion(r.id);
             };
             path.onclick = onSelect;
-            path.onpointerdown = onSelect;
             mapSvg.appendChild(path);
         });
     }
 
     // Dynamic region list generation
     const listContainer = document.getElementById('region-list-container');
-    if (listContainer) {
+    if (listContainer && mapChanged) {
         listContainer.innerHTML = '';
         planet.regions.forEach(r => {
             const div = document.createElement('div');
@@ -4967,7 +5055,7 @@ function updateInvasionUI() {
             const invasionCostMult = (getConstellationEffect('c_invasion_cost') || 1) * (getConstellationEffect('c_t13_hyper_conquest_efficiency') || 1);
             const actualCost = Math.floor(r.cost * invasionCostMult * multiverseScale);
             const rName = i18n.getRegionName(r);
-            const rStatus = isConquered ? i18n.t('region_conquered') : i18n.t('region_cost').replace('{0}', actualCost);
+            const rStatus = isConquered ? i18n.t('region_conquered') : i18n.t('region_cost').replace('{0}', formatNumber(actualCost));
 
             div.innerHTML = `
                 <div class="region-list-item-name">${rName}</div>
@@ -4979,7 +5067,6 @@ function updateInvasionUI() {
                 selectRegion(r.id);
             };
             div.onclick = onSelect;
-            div.onpointerdown = onSelect;
             listContainer.appendChild(div);
         });
     }
@@ -5000,10 +5087,10 @@ function updateInvasionUI() {
                 btn.innerText = i18n.t('invade_conquered_btn');
             } else if (gameState.invasion.energy < actualCost) {
                 btn.disabled = true;
-                btn.innerText = i18n.t('invade_energy_btn').replace('{0}', actualCost);
+                btn.innerText = i18n.t('invade_energy_btn').replace('{0}', formatNumber(actualCost));
             } else {
                 btn.disabled = false;
-                btn.innerText = i18n.t('invade_btn').replace('{0}', actualCost);
+                btn.innerText = i18n.t('invade_btn').replace('{0}', formatNumber(actualCost));
             }
 
             const triggerInvasion = (e) => {
@@ -5021,7 +5108,6 @@ function updateInvasionUI() {
                 if (gameState.invasion.energy < actCost) return;
                 
                 gameState.invasion.energy -= actCost;
-                gameState.invasion.energyMax = Math.floor(planetData.energyMax * mScale);
                 
                 let progress = gameState.invasion.regionProgress[rData.id] || 0;
                 const conquestBoost = getConstellationEffect('c_t11_conquest_frenzy') || 1;
@@ -5056,7 +5142,6 @@ function updateInvasionUI() {
             };
 
             btn.onclick = triggerInvasion;
-            btn.onpointerdown = triggerInvasion;
         }
     }
 }
@@ -5091,6 +5176,7 @@ function triggerMultiverseJump() {
             recalculatePowers();
             updateInvasionUI();
             saveGame();
+            if (window.PixelScene) PixelScene.rebirth();
             showToast('Welcome to Multiverse ' + gameState.multiverse, 'All planets reset! All non-energy regional buffs have been permanently retained and scaled up!');
         }, 1500);
     }
@@ -5179,10 +5265,10 @@ const tutorialManager = {
             avatar: '👆',
             titleEn: '1. Click to Produce Raibos',
             titleKo: '1. 라이보스 수동 생산',
-            descEn: 'Tap or click the central glowing "R" Raibos button to synthesize your initial cosmic currency!',
-            descKo: '화면 중앙의 빛나는 "R" 라이보스 버튼을 직접 클릭해 첫 우주 통화를 생산해보세요!',
-            hintEn: '👉 Try clicking the glowing "R" button right now!',
-            hintKo: '👉 중앙의 빛나는 "R" 버튼을 직접 3회 이상 클릭해보세요!',
+            descEn: 'Tap or click the planet in the center to synthesize your initial cosmic currency!',
+            descKo: '화면 중앙의 행성을 직접 클릭해 첫 우주 통화를 생산해보세요!',
+            hintEn: '👉 Try clicking the planet right now!',
+            hintKo: '👉 중앙의 행성을 직접 3회 이상 클릭해보세요!',
             targetId: 'raibos-button',
             arrowPos: 'top', // arrow points down from above target
             cardPos: 'right', // place card to right or bottom
@@ -5464,7 +5550,13 @@ const tutorialManager = {
             }
 
             // 4. Position Dialog Card Smartly so it doesn't obscure target
-            if (cardEl) {
+            if (cardEl && window.innerWidth <= 820) {
+                const below = rect.top + rect.height / 2 < window.innerHeight / 2;
+                cardEl.style.transform = 'none';
+                cardEl.style.left = '10px';
+                cardEl.style.top = below ? `${window.innerHeight - cardEl.offsetHeight - 10}px` : '10px';
+            } else if (cardEl) {
+                cardEl.style.transform = 'none';
                 const winW = window.innerWidth;
                 const winH = window.innerHeight;
 
@@ -5656,7 +5748,7 @@ const bgmManager = {
         this.isPlaying = true;
         localStorage.setItem('raibos_bgm_enabled', 'true');
         if (this.toggleBtn) {
-            this.toggleBtn.innerText = '🎵 BGM: ON';
+            this.toggleBtn.innerText = 'BGM: ON';
             this.toggleBtn.style.color = '#00ffaa';
             this.toggleBtn.style.borderColor = '#00ffaa';
         }
@@ -5684,7 +5776,7 @@ const bgmManager = {
         this.isPlaying = false;
         localStorage.setItem('raibos_bgm_enabled', 'false');
         if (this.toggleBtn) {
-            this.toggleBtn.innerText = '🎵 BGM: OFF';
+            this.toggleBtn.innerText = 'BGM: OFF';
             this.toggleBtn.style.color = '#fff';
             this.toggleBtn.style.borderColor = 'var(--accent-primary)';
         }
