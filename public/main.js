@@ -31,7 +31,8 @@ let gameState = {
         currentPlanet: 0,
         regionProgress: {}, // regionId -> 0-100
         conqueredRegions: [], // list of regionIds in current multiverse
-        retainedConqueredRegions: [] // list of regionIds retained from past multiverses
+        retainedConqueredRegions: [], // list of regionIds retained from past multiverses
+        retainedRegionCounts: {} // regionId -> number of past multiverses conquered
     },
     multiverse: 1, // new multiverse counter
     buffNerf: 1 // multiplier for non‑energy buffs (1 = no nerf)
@@ -3358,16 +3359,35 @@ const elements = {
 };
 
 // Utility
+function getConqueredRegionCounts() {
+    const counts = new Map();
+    const inv = gameState.invasion || {};
+    const retainedCounts = inv.retainedRegionCounts || {};
+    const retainedList = inv.retainedConqueredRegions || [];
+    const legacyFallback = Math.max(1, (gameState.multiverse || 1) - 1);
+
+    const retainedIds = new Set([...retainedList, ...Object.keys(retainedCounts)]);
+    retainedIds.forEach(rid => {
+        const c = retainedCounts[rid] > 0 ? retainedCounts[rid] : legacyFallback;
+        counts.set(rid, c);
+    });
+
+    new Set(inv.conqueredRegions || []).forEach(rid => {
+        counts.set(rid, (counts.get(rid) || 0) + 1);
+    });
+    return counts;
+}
+
 function getUpgradeCost(upg) {
     const level = gameState.upgradeLevels[upg.id] || 0;
     let scaling = upg.costMul * 1.15;
     
-    // Global Cost Reduction from Regions (scaled by Multiverse)
+    // Global Cost Reduction from Regions (stacks across multiverses, capped at 60%)
     let costReduction = 0;
-    const allConquered = Array.from(new Set([...(gameState.invasion.conqueredRegions || []), ...(gameState.invasion.retainedConqueredRegions || [])]));
-    allConquered.forEach(regionId => {
-        const region = getAllRegions().find(r => r.id === regionId);
-        if (region && region.type === 'cost') costReduction += region.value;
+    const regionCounts = getConqueredRegionCounts();
+    getAllRegions().forEach(region => {
+        const stacks = regionCounts.get(region.id) || 0;
+        if (stacks > 0 && region.type === 'cost') costReduction += region.value * stacks;
     });
     
     // Constellation Cost Reduction (c_cost & c_t13_quantum_god)
@@ -3453,12 +3473,13 @@ function getPointsToEarn(total) {
 
 // 점령지의 환생 포인트 보상: 더해서 합친 뒤 완만하게 적용
 function getRegionRpBonus() {
-    const ids = new Set([...(gameState.invasion.conqueredRegions || []), ...(gameState.invasion.retainedConqueredRegions || [])]);
+    const counts = getConqueredRegionCounts();
     let sum = 0;
     getAllRegions().forEach(r => {
-        if (!ids.has(r.id)) return;
-        if (r.type === 'rp') sum += r.value;
-        if (r.type === 'rp_mult') sum += r.value - 1;
+        const stacks = counts.get(r.id) || 0;
+        if (stacks <= 0) return;
+        if (r.type === 'rp') sum += r.value * stacks;
+        if (r.type === 'rp_mult') sum += (r.value - 1) * stacks;
     });
     return 1 + Math.sqrt(sum) * 0.5;
 }
@@ -3527,17 +3548,13 @@ function getGlobalMultiplier() {
     const dimAnchor = getConstellationEffect('c_buff_nerf_shield') || 1;
     const multiverseScale = getRegionBuffScale() * dimAnchor;
 
-    // Regional Multipliers (Current Multiverse conquered + Past Multiverse retained non-energy)
-    const currentConquered = gameState.invasion.conqueredRegions || [];
-    const retainedConquered = gameState.invasion.retainedConqueredRegions || [];
-    const allConquered = Array.from(new Set([...currentConquered, ...retainedConquered]));
-    const allRegions = getAllRegions();
-
-    allConquered.forEach(regionId => {
-        const region = allRegions.find(r => r.id === regionId);
-        if (region && region.type !== 'energy' && region.type !== 'energy_mult') {
-            if (region.type === 'mult') mult += region.value * multiverseScale;
-            if (region.type === 'mult_total') mult *= (1 + (region.value - 1) * multiverseScale);
+    // Regional Multipliers (Current Multiverse conquered + Past Multiverse retained non-energy, stacked)
+    const regionCounts = getConqueredRegionCounts();
+    getAllRegions().forEach(region => {
+        const stacks = regionCounts.get(region.id) || 0;
+        if (stacks > 0 && region.type !== 'energy' && region.type !== 'energy_mult') {
+            if (region.type === 'mult') mult += region.value * multiverseScale * stacks;
+            if (region.type === 'mult_total') mult *= Math.pow(1 + (region.value - 1) * multiverseScale, stacks);
         }
     });
 
@@ -3570,17 +3587,18 @@ function recalculatePowers() {
 
     const dimAnchor = getConstellationEffect('c_buff_nerf_shield') || 1;
     const multiverseScale = getRegionBuffScale() * dimAnchor;
-    const currentConquered = gameState.invasion.conqueredRegions || [];
-    const retainedConquered = gameState.invasion.retainedConqueredRegions || [];
-    const allConquered = Array.from(new Set([...currentConquered, ...retainedConquered]));
-    const allRegions = getAllRegions();
+    const regionCounts = getConqueredRegionCounts();
 
-    allConquered.forEach(regionId => {
-        const region = allRegions.find(r => r.id === regionId);
-        if (region && region.type !== 'energy' && region.type !== 'energy_mult') {
-            if (region.type === 'click') cp *= (1 + region.value * multiverseScale);
-            if (region.type === 'idle') ip *= (1 + region.value * multiverseScale);
-            if (region.type === 'all_prod') { cp *= (1 + (region.value - 1) * multiverseScale); ip *= (1 + (region.value - 1) * multiverseScale); }
+    getAllRegions().forEach(region => {
+        const stacks = regionCounts.get(region.id) || 0;
+        if (stacks > 0 && region.type !== 'energy' && region.type !== 'energy_mult') {
+            if (region.type === 'click') cp *= Math.pow(1 + region.value * multiverseScale, stacks);
+            if (region.type === 'idle') ip *= Math.pow(1 + region.value * multiverseScale, stacks);
+            if (region.type === 'all_prod') {
+                const factor = Math.pow(1 + (region.value - 1) * multiverseScale, stacks);
+                cp *= factor;
+                ip *= factor;
+            }
         }
     });
 
@@ -4722,6 +4740,9 @@ function loadGame() {
         gameState = { ...gameState, ...parsed };
         if (!gameState.upgradeLevels) gameState.upgradeLevels = {};
         if (!gameState.achievements) gameState.achievements = [];
+        if (!gameState.invasion.conqueredRegions) gameState.invasion.conqueredRegions = [];
+        if (!gameState.invasion.retainedConqueredRegions) gameState.invasion.retainedConqueredRegions = [];
+        if (!gameState.invasion.retainedRegionCounts) gameState.invasion.retainedRegionCounts = {};
         if (!gameState.activeSkills) gameState.activeSkills = { charges: 0, timer: 0, unlocked: {}, active: null, activeDuration: 0, cooldowns: {}, totalSkillsUsed: 0, totalSkillPulls: 0 };
         if (!gameState.activeSkills.unlocked) gameState.activeSkills.unlocked = {};
         if (!gameState.activeSkills.cooldowns) gameState.activeSkills.cooldowns = {};
@@ -5313,14 +5334,24 @@ function triggerMultiverseJump() {
             if (!gameState.invasion.retainedConqueredRegions) {
                 gameState.invasion.retainedConqueredRegions = [];
             }
+            if (!gameState.invasion.retainedRegionCounts) {
+                gameState.invasion.retainedRegionCounts = {};
+            }
+            const prevFallback = Math.max(1, (gameState.multiverse || 1) - 1);
+            gameState.invasion.retainedConqueredRegions.forEach(rid => {
+                if (!(gameState.invasion.retainedRegionCounts[rid] > 0)) {
+                    gameState.invasion.retainedRegionCounts[rid] = prevFallback;
+                }
+            });
             
-            // Retain non-energy conquered regions from the current multiverse
-            (gameState.invasion.conqueredRegions || []).forEach(rid => {
+            // Retain & stack non-energy conquered regions from the current multiverse
+            new Set(gameState.invasion.conqueredRegions || []).forEach(rid => {
                 const r = allRegions.find(x => x.id === rid);
                 if (r && r.type !== 'energy' && r.type !== 'energy_mult') {
                     if (!gameState.invasion.retainedConqueredRegions.includes(rid)) {
                         gameState.invasion.retainedConqueredRegions.push(rid);
                     }
+                    gameState.invasion.retainedRegionCounts[rid] = (gameState.invasion.retainedRegionCounts[rid] || 0) + 1;
                 }
             });
 
