@@ -158,12 +158,24 @@ function layout(force) {
 }
 
 // ---- 궤도의 세계들: 가장 값진 자동 생산 시설이 행성 주위를 돈다
-let worlds = [], relics = 0;
-function scan() {
+let worlds = [], relics = 0, worldsBooted = false;
+function scan(animateNew = false) {
   const gs = state(); if (!gs) return;
   try {
     const own = idleUpgrades.map((u, i) => [i, gs.upgradeLevels[u.id] || 0]).filter(v => v[1] > 0).slice(-(W < 420 ? 3 : 5));
-    const key = own.map(v => v[0]).join(); if (key !== worlds.key) { worlds = own.map(v => ({ x: 10 + v[0] % 10, y: getIconRow(v[0]) })); worlds.key = key; }
+    const key = own.map(v => v[0]).join();
+    if (key !== worlds.key) {
+      const prev = new Map(worlds.map(w => [w.idx, w]));
+      const total = Math.max(1, own.length);
+      worlds = own.map((v, i) => {
+        const idx = v[0], old = prev.get(idx), targetA = i * 6.283 / total;
+        if (old) return { ...old, targetA };
+        const isNew = worldsBooted || animateNew;
+        return { idx, x: 10 + idx % 10, y: getIconRow(idx), spawn: isNew ? 0 : 1, fresh: isNew, ang: targetA, targetA };
+      });
+      worlds.key = key;
+    }
+    worldsBooted = true;
     relics = Math.min(14, clickUpgrades.filter(u => gs.upgradeLevels[u.id] > 0).length);
   } catch { /* 데이터가 아직 준비되지 않음 */ }
 }
@@ -182,6 +194,7 @@ import('./pixelfx/core/index.js').then(async m => {
   fxlib = m;
 }).catch(() => {});
 const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+const palFrom = color => (/^#[0-9a-f]{6}$/i.test(color || '') ? ramp(color) : theme.G);
 function play(name, x, y, w, h, oy, pal) {
   if (!fxlib || live.length > 5) return;
   const frame = fxlib.createFrame(w, h, -w / 2, oy), c = mk(w, h), q = c.getContext('2d');
@@ -196,8 +209,31 @@ window.PixelScene = {
     if (waves.length < 6) waves.push({ r: R + 1, t: 0, c: css(gold ? theme.G[4] : theme.A[5]) });
     if (gold || combo % 30 === 0) play('mana', CX, CY, 208, 208, -104, theme.A);
   },
-  buy(el) { if (!el) return; const b = el.getBoundingClientRect(), i = el.querySelector('.pxi'); if (i) { i.classList.remove('pop'); void i.offsetWidth; i.classList.add('pop'); } if (b.width) comets.push({ x: b.left / S, y: (b.top + b.height / 2) / S, t: 0 }); },
+  buy(el) {
+    if (!el) return;
+    const b = el.getBoundingClientRect(), i = el.querySelector('.pxi');
+    if (i) { i.classList.remove('pop'); void i.offsetWidth; i.classList.add('pop'); }
+    const isIdle = el.id && el.id.startsWith('upg-i');
+    if (isIdle) scan(true);
+    if (b.width) comets.push({ x: b.left / S, y: (b.top + b.height / 2) / S, t: 0, idle: isIdle });
+  },
   skill() { play('mana', CX, CY, 240, 240, -120, theme.G); waves.push({ r: R, t: 0, c: '#fff4e2', big: 1 }); },
+  regionConquered(color) {
+    const P = palFrom(color);
+    flash = Math.max(flash, .32); shake = Math.max(shake, .32);
+    burst(CX, CY, 46, 175, [css(P[4]), css(P[5]), '#fff4e2', css(theme.G[4])], 1.0);
+    waves.push({ r: R, t: 0, c: css(P[5]), big: 0 });
+    waves.push({ r: R * .75, t: -.08, c: '#fff4e2', big: 0 });
+    play('mana', CX, CY, 220, 220, -110, P);
+  },
+  planetConquered(color) {
+    const P = palFrom(color);
+    flash = .88; shake = .85;
+    burst(CX, CY, 140, 240, ['#fff4e2', css(P[4]), css(P[5]), css(theme.G[4])], 1.5);
+    for (let i = 0; i < 3; i++) waves.push({ r: R, t: -i * .14, c: css((i % 2 ? P : theme.G)[5]), big: 1 });
+    play('nova', CX, CY + 95, 300, 300, -230, P);
+    setTimeout(() => play('stars', CX, CY + R, 260, 220, -190, theme.G), 320);
+  },
   rebirth() { flash = 1; shake = 1; burst(CX, CY, 180, 260, ['#fff4e2', css(theme.G[4]), css(theme.A[4]), css(theme.A[5])], 1.7); for (let i = 0; i < 4; i++) waves.push({ r: R, t: -i * .16, c: css(theme.G[4 + i % 2]), big: 1 }); play('nova', CX, CY + 110, 300, 300, -240, theme.G); setTimeout(() => play('stars', CX, CY + R, 260, 220, -190, theme.A), 500); },
   rescan: scan, _peek: () => ({ W, H, S, R, CX, CY, worlds, fx: !!fxlib, parts: parts.length }),
 };
@@ -217,8 +253,35 @@ function draw(dt) {
 
   const bob = Math.round(Math.sin(T * .8) * 2), y0 = CY + bob, N = planet.N;
   g.globalAlpha = .82 + .18 * Math.sin(T * 1.6); g.drawImage(glow.c, CX - glow.G, y0 - glow.G); g.globalAlpha = 1;
-  const seats = worlds.map((w, i) => { const a = T * .17 + i * 6.283 / worlds.length + .6, ax = Math.min(R * 2.35, W < 420 ? W * .42 : CX - 36), ay = R * (W < 420 ? .62 : .72); return { w, x: CX + Math.cos(a) * ax, y: y0 + Math.sin(a) * ay + Math.cos(a) * -R * .24 + Math.sin(T * 1.3 + i * 2) * 2, z: Math.sin(a) }; });
-  const world = s => { if (sheet.complete && sheet.naturalWidth) g.drawImage(sheet, s.w.x * 64, s.w.y * 64, 64, 64, Math.round(s.x) - 32, Math.round(s.y) - 32, 64, 64); };
+  const seats = worlds.map((w, i) => {
+    let diff = w.targetA - w.ang;
+    while (diff > Math.PI) diff -= 6.283;
+    while (diff < -Math.PI) diff += 6.283;
+    w.ang += diff * Math.min(1, dt * 6);
+    if (w.spawn < 1) w.spawn = Math.min(1, w.spawn + dt * 1.35);
+    const a = T * .17 + w.ang + .6, ax = Math.min(R * 2.35, W < 420 ? W * .42 : CX - 36), ay = R * (W < 420 ? .62 : .72);
+    const sx = CX + Math.cos(a) * ax, sy = y0 + Math.sin(a) * ay + Math.cos(a) * -R * .24 + Math.sin(T * 1.3 + i * 2) * 2;
+    if (w.fresh) {
+      w.fresh = false;
+      burst(sx, sy, 20, 82, [css(theme.G[4]), css(theme.A[5]), '#fff4e2'], .75);
+      waves.push({ x: sx, y: sy, r: 4, t: 0, c: css(theme.G[5]), local: true });
+    }
+    return { w, x: sx, y: sy, z: Math.sin(a) };
+  });
+  const world = s => {
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    const t = s.w.spawn;
+    if (t < 1) {
+      const sc = t < .72 ? (t / .72) * 1.15 : 1.15 - ((t - .72) / .28) * .15;
+      const sz = Math.max(8, Math.round(64 * sc)), hs = Math.round(sz / 2);
+      g.globalAlpha = clamp(t * 1.7, 0, 1);
+      cross(s.x, s.y, Math.max(2, Math.round((1 - t) * 12)), css(theme.G[5]));
+      g.drawImage(sheet, s.w.x * 64, s.w.y * 64, 64, 64, Math.round(s.x) - hs, Math.round(s.y) - hs, sz, sz);
+      g.globalAlpha = 1;
+    } else {
+      g.drawImage(sheet, s.w.x * 64, s.w.y * 64, 64, 64, Math.round(s.x) - 32, Math.round(s.y) - 32, 64, 64);
+    }
+  };
   seats.filter(s => s.z < 0).forEach(world); ringDust(y0, -1); g.drawImage(rings[0].c, CX - rings[0].w, y0 - rings[0].w);
   paintPlanet(T, hot);
   const k = squash > .5 ? 3 : squash > 0 ? 1 : 0;
@@ -228,10 +291,10 @@ function draw(dt) {
   for (let i = 0; i < relics; i++) { const a = -T * (.55 + i % 3 * .12) + i * 2.4, rr = R * (1.12 + (i % 4) * .075); for (let j = 4; j >= 0; j--) { const b = a + j * .07; g.globalAlpha = 1 - j * .2; const x = CX + Math.cos(b) * rr, y = y0 + Math.sin(b) * rr * .94; if (j) { g.fillStyle = css((i % 2 ? theme.G : theme.A)[4]); g.fillRect(x | 0, y | 0, 1, 1); } else cross(x, y, 1 + i % 2, css((i % 2 ? theme.G : theme.A)[5])); } } g.globalAlpha = 1;
   seats.filter(s => s.z >= 0).forEach(world);
 
-  waves = waves.filter(w => { w.t += dt; if (w.t < 0) return true; const r = w.r + w.t * (w.big ? 300 : 80), l = w.big ? 1.2 : .55; g.globalAlpha = Math.max(0, 1 - w.t / l); circle(CX, y0, r, w.c); if (w.big) circle(CX, y0, r - 2, w.c); return w.t < l; }); g.globalAlpha = 1;
+  waves = waves.filter(w => { w.t += dt; if (w.t < 0) return true; const r = w.r + w.t * (w.local ? 42 : w.big ? 300 : 80), l = w.local ? .5 : w.big ? 1.2 : .55; g.globalAlpha = Math.max(0, 1 - w.t / l); circle(w.x ?? CX, w.y ?? y0, r, w.c); if (w.big) circle(w.x ?? CX, w.y ?? y0, r - 2, w.c); return w.t < l; }); g.globalAlpha = 1;
   cloud(1); cloud(2);
   // 구입하면 상점에서 행성으로 별이 날아간다
-  comets = comets.filter(c => { c.t += dt * 1.9; for (let i = 0; i < 12; i++) { const u = clamp(c.t - i * .022, 0, 1), e = u * u * (3 - 2 * u), x = c.x + (CX - c.x) * e, y = c.y + (y0 - c.y) * e - Math.sin(e * 3.14) * 46; g.globalAlpha = 1 - i / 12; if (i) { g.fillStyle = css(theme.G[4]); g.fillRect(x | 0, y | 0, 1, 1); } else cross(x, y, 3, css(theme.G[5])); } g.globalAlpha = 1; if (c.t >= 1) { burst(CX, y0, 8, 80, [css(theme.G[4]), '#fff4e2']); hot = Math.min(1.2, hot + .3); return false; } return true; });
+  comets = comets.filter(c => { c.t += dt * 1.9; for (let i = 0; i < 12; i++) { const u = clamp(c.t - i * .022, 0, 1), e = u * u * (3 - 2 * u), x = c.x + (CX - c.x) * e, y = c.y + (y0 - c.y) * e - Math.sin(e * 3.14) * 46; g.globalAlpha = 1 - i / 12; if (i) { g.fillStyle = css(theme.G[4]); g.fillRect(x | 0, y | 0, 1, 1); } else cross(x, y, 3, css(theme.G[5])); } g.globalAlpha = 1; if (c.t >= 1) { burst(CX, y0, c.idle ? 14 : 8, 85, [css(theme.G[4]), '#fff4e2']); hot = Math.min(1.2, hot + .3); return false; } return true; });
   parts = parts.filter(p => { p.t += dt; if (p.t > p.l) return false; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .95; p.vy = p.vy * .95 + 22 * dt; const f = 1 - p.t / p.l; if (p.k > 1 && f > .4) cross(p.x, p.y, f > .7 ? 2 : 1, p.c); else { g.fillStyle = p.c; g.fillRect(p.x | 0, p.y | 0, 1, 1); } return true; });
   live = live.filter(f => { f.fx.update(dt); fxlib.clearFrame(f.frame); f.fx.draw(f.frame); fxlib.composite(f.frame, f.im.data, null); f.q.putImageData(f.im, 0, 0); g.drawImage(f.c, Math.round(f.x), Math.round(f.y)); return !f.fx.done(); });
   if (flash > 0) { g.globalAlpha = calm ? flash * .25 : Math.min(1, flash * 1.1); g.fillStyle = '#fff4e2'; g.fillRect(-4, -4, W + 8, H + 8); g.globalAlpha = 1; }

@@ -838,172 +838,186 @@ const planetsData = [
         id: 'earth',
         name: 'Earth',
         color: '#00f2ff',
+        mapType: 'world',
         energyMax: 100,
         energyRegen: 12.5,
         regions: [
-            { id: 'asia',       name: 'Asia',            buff: 'Click Power +50%',          type: 'click',      value: 0.5,  cost: 10,   d: "M138,15 L175,15 L188,35 L180,55 L165,72 L140,68 L128,50 L130,30 Z" },
-            { id: 'europe',     name: 'Europe',          buff: 'Upgrade Cost -5%',           type: 'cost',       value: 0.05, cost: 20,   d: "M95,12 L120,10 L128,28 L115,38 L100,35 L90,25 Z" },
-            { id: 'na',        name: 'North America',    buff: 'Idle Power +50%',            type: 'idle',       value: 0.5,  cost: 30,   d: "M12,10 L68,10 L75,28 L70,48 L52,58 L22,55 L8,38 Z" },
-            { id: 'sa',        name: 'South America',    buff: 'RP Gain +20%',               type: 'rp',         value: 0.2,  cost: 40,   d: "M38,62 L65,60 L72,80 L65,94 L48,96 L35,82 Z" },
-            { id: 'africa',    name: 'Africa',           buff: 'Energy Regen +50%',          type: 'energy',     value: 0.5,  cost: 50,   d: "M98,50 L122,48 L130,68 L125,88 L108,92 L94,78 L92,60 Z" },
-            { id: 'oceania',   name: 'Oceania',          buff: 'Global Multiplier +10%',     type: 'mult',       value: 0.1,  cost: 60,   d: "M162,68 L185,65 L190,82 L178,90 L162,84 Z" },
-            { id: 'antarctica',name: 'Antarctica',       buff: 'Global Multiplier x1.1',     type: 'mult_total', value: 1.1,  cost: 70,   d: "M40,90 L160,90 L165,98 L35,98 Z" },
-            { id: 'atlantis',  name: 'Atlantis',         buff: 'All Production x1.2',        type: 'all_prod',   value: 1.2,  cost: 80,   d: "M75,35 L90,30 L95,50 L80,55 Z" },
-            { id: 'lemuria',   name: 'Lemuria',          buff: 'Click Power +100%',          type: 'click',      value: 1.0,  cost: 90,   d: "M130,70 L150,75 L155,90 L135,85 Z" },
-            { id: 'mu',        name: 'Mu',               buff: 'Global Multiplier x1.2',     type: 'mult_total', value: 1.2,  cost: 100,  d: "M10,60 L30,55 L35,75 L15,80 Z" }
+            { id: 'asia',       name: 'Asia',            buff: 'Click Power +50%',          type: 'click',      value: 0.5,  cost: 10,   d: "M119,14 Q142,8 174,14 L188,20 L182,30 L174,28 L170,38 L163,46 L160,57 L151,58 L146,48 L139,57 L133,48 L124,47 L119,38 L123,28 L116,22 Z M172,31 Q177,32 176,39 L170,41 Z" },
+            { id: 'europe',     name: 'Europe',          buff: 'Upgrade Cost -5%',           type: 'cost',       value: 0.05, cost: 20,   d: "M90,17 Q103,10 118,14 L120,24 L114,31 L107,33 L103,38 L96,35 L88,37 L86,29 L92,23 Z M84,22 L88,21 L88,27 L83,26 Z" },
+            { id: 'na',         name: 'North America',   buff: 'Idle Power +50%',            type: 'idle',       value: 0.5,  cost: 30,   d: "M12,15 Q35,8 62,12 L68,21 L57,26 L65,33 L56,42 L53,50 L46,46 L39,53 L32,48 L24,38 L16,28 L10,21 Z" },
+            { id: 'sa',         name: 'South America',   buff: 'RP Gain +20%',               type: 'rp',         value: 0.2,  cost: 40,   d: "M42,54 Q54,51 64,59 L69,68 L61,80 L53,91 L46,89 L44,74 L38,63 Z" },
+            { id: 'africa',     name: 'Africa',          buff: 'Energy Regen +50%',          type: 'energy',     value: 0.5,  cost: 50,   d: "M88,41 Q104,38 115,44 L121,54 L126,57 L120,69 L114,83 L105,86 L99,74 L97,61 L87,56 L84,48 Z M124,72 L128,71 L127,80 L123,79 Z" },
+            { id: 'oceania',    name: 'Oceania',         buff: 'Global Multiplier +10%',     type: 'mult',       value: 0.1,  cost: 60,   d: "M154,66 Q167,61 178,67 L180,79 L169,83 L156,79 L152,72 Z M184,78 L189,75 L188,84 L183,85 Z" },
+            { id: 'antarctica', name: 'Antarctica',      buff: 'Global Multiplier x1.1',     type: 'mult_total', value: 1.1,  cost: 70,   d: "M24,92 Q62,88 100,90 Q138,88 176,92 L182,99 L18,99 Z" },
+            { id: 'atlantis',   name: 'Atlantis',        buff: 'All Production x1.2',        type: 'all_prod',   value: 1.2,  cost: 80,   d: "M73,37 Q78,31 83,37 Q84,45 78,49 Q71,45 73,37 Z M71,49 L75,52 L70,54 Z" },
+            { id: 'lemuria',    name: 'Lemuria',         buff: 'Click Power +100%',          type: 'click',      value: 1.0,  cost: 90,   d: "M130,66 Q139,62 146,69 L144,78 L134,81 L129,74 Z M139,82 L145,84 L141,87 Z" },
+            { id: 'mu',         name: 'Mu',              buff: 'Global Multiplier x1.2',     type: 'mult_total', value: 1.2,  cost: 100,  d: "M13,58 Q22,52 30,59 L27,69 L18,72 L11,66 Z M25,73 L32,75 L28,79 Z" }
         ]
     },
     {
         id: 'mars',
         name: 'Mars',
         color: '#ff6633',
+        mapType: 'world',
         energyMax: 500,
         energyRegen: 12.5,
         regions: [
-            { id: 'valles',     name: 'Valles Marineris',  buff: 'Global Multiplier x1.3',     type: 'mult_total',   value: 1.3,  cost: 120,  d: "M25,45 L80,32 L135,42 L165,62 L145,80 L75,72 Z" },
-            { id: 'olympus',    name: 'Olympus Mons',      buff: 'Click Power +150%',           type: 'click',        value: 1.5,  cost: 150,  d: "M78,15 L115,8 L128,25 L110,38 L82,35 Z" },
-            { id: 'utopia',     name: 'Utopia Planitia',   buff: 'Idle Power +150%',            type: 'idle',         value: 1.5,  cost: 200,  d: "M138,15 L180,22 L175,45 L145,48 L132,32 Z" },
-            { id: 'hellas',     name: 'Hellas Planitia',   buff: 'Rebirth Points +50%',         type: 'rp',           value: 0.5,  cost: 250,  d: "M38,62 L78,55 L88,82 L65,90 L40,85 Z" },
-            { id: 'mars_poles', name: 'North Polar Cap',   buff: 'Energy Regen x5',           type: 'energy_mult',  value: 2.5,  cost: 300,  d: "M60,5 L145,5 L148,14 L58,14 Z" },
-            { id: 'south_pole', name: 'South Polar Cap',   buff: 'Energy Regen x5',           type: 'energy_mult',  value: 2.5,  cost: 350,  d: "M55,90 L148,90 L150,98 L52,98 Z" },
-            { id: 'elysium',    name: 'Elysium Planitia',  buff: 'All Production x1.3',         type: 'all_prod',     value: 1.3,  cost: 400,  d: "M148,48 L182,40 L188,68 L162,72 L145,65 Z" },
-            { id: 'argyre',     name: 'Argyre Basin',      buff: 'Upgrade Cost -10%',           type: 'cost',         value: 0.1,  cost: 450,  d: "M30,70 L68,65 L72,85 L42,90 Z" },
-            { id: 'tharsis',    name: 'Tharsis Bulge',     buff: 'Click Power +200%',           type: 'click',        value: 2.0,  cost: 480,  d: "M38,35 L78,30 L82,55 L42,58 Z" },
-            { id: 'mars_core',  name: 'Martian Core',      buff: 'Global Multiplier x1.5',      type: 'mult_total',   value: 1.5,  cost: 500,  d: "M82,55 L135,42 L145,65 L88,82 L72,68 Z" }
+            { id: 'valles',     name: 'Valles Marineris',  buff: 'Global Multiplier x1.3',     type: 'mult_total',   value: 1.3,  cost: 120,  d: "M56,48 Q86,42 118,46 Q134,50 144,54 Q130,58 112,55 Q82,53 54,54 Z" },
+            { id: 'olympus',    name: 'Olympus Mons',      buff: 'Click Power +150%',           type: 'click',        value: 1.5,  cost: 150,  d: "M24,28 A13,11 0 1,1 50,28 A13,11 0 1,1 24,28 Z" },
+            { id: 'utopia',     name: 'Utopia Planitia',   buff: 'Idle Power +150%',            type: 'idle',         value: 1.5,  cost: 200,  d: "M126,18 Q154,14 176,24 Q182,36 168,45 Q144,47 126,38 Q120,27 126,18 Z" },
+            { id: 'hellas',     name: 'Hellas Planitia',   buff: 'Rebirth Points +50%',         type: 'rp',           value: 0.5,  cost: 250,  d: "M118,67 A19,13 0 1,1 156,67 A19,13 0 1,1 118,67 Z" },
+            { id: 'mars_poles', name: 'North Polar Cap',   buff: 'Energy Regen x5',           type: 'energy_mult',  value: 2.5,  cost: 300,  d: "M42,5 Q100,11 158,5 L164,14 Q100,19 36,14 Z" },
+            { id: 'south_pole', name: 'South Polar Cap',   buff: 'Energy Regen x5',           type: 'energy_mult',  value: 2.5,  cost: 350,  d: "M38,87 Q100,82 162,87 L166,96 Q100,92 34,96 Z" },
+            { id: 'elysium',    name: 'Elysium Planitia',  buff: 'All Production x1.3',         type: 'all_prod',     value: 1.3,  cost: 400,  d: "M154,44 Q174,38 186,49 Q188,63 172,68 Q154,65 150,53 Z" },
+            { id: 'argyre',     name: 'Argyre Basin',      buff: 'Upgrade Cost -10%',           type: 'cost',         value: 0.1,  cost: 450,  d: "M24,69 A14,10 0 1,1 52,69 A14,10 0 1,1 24,69 Z" },
+            { id: 'tharsis',    name: 'Tharsis Bulge',     buff: 'Click Power +200%',           type: 'click',        value: 2.0,  cost: 480,  d: "M18,41 Q38,34 52,44 Q54,58 38,63 Q18,59 14,49 Z" },
+            { id: 'mars_core',  name: 'Martian Core',      buff: 'Global Multiplier x1.5',      type: 'mult_total',   value: 1.5,  cost: 500,  d: "M76,22 Q102,18 118,30 Q120,42 98,43 Q74,40 72,30 Z M72,58 Q96,55 112,66 Q108,80 86,82 Q66,76 72,58 Z" }
         ]
     },
     {
         id: 'jupiter',
         name: 'Jupiter',
         color: '#ffcc99',
+        mapType: 'globe',
+        globe: { cx: 100, cy: 50, rx: 56, ry: 45, moons: [[28, 30], [22, 68], [172, 28], [176, 68], [160, 46]] },
         energyMax: 2000,
         energyRegen: 12.5,
         regions: [
-            { id: 'grs',        name: 'Great Red Spot',         buff: 'Global Multiplier x2',     type: 'mult_total',  value: 2.0,  cost: 600,  d: "M72,45 Q100,28 145,48 T108,70 Z" },
-            { id: 'europa',     name: 'Europa',                 buff: 'All Production x1.5',      type: 'all_prod',    value: 1.5,  cost: 700,  d: "M25,28 L60,18 L70,48 L38,58 Z" },
-            { id: 'ganymede',   name: 'Ganymede',               buff: 'Upgrade Cost -15%',        type: 'cost',        value: 0.15, cost: 800,  d: "M128,15 L162,25 L155,55 L118,48 Z" },
-            { id: 'io',         name: 'Io',                     buff: 'Click Power +300%',        type: 'click',       value: 3.0,  cost: 900,  d: "M45,68 L80,62 L85,88 L52,94 Z" },
-            { id: 'callisto',   name: 'Callisto',               buff: 'Idle Power +300%',         type: 'idle',        value: 3.0,  cost: 1000, d: "M150,62 L185,55 L188,82 L162,88 Z" },
-            { id: 'band_north', name: 'Northern Bands',         buff: 'Energy Regen x3',        type: 'energy_mult', value: 3.0,  cost: 1200, d: "M8,12 L192,12 L190,25 L10,25 Z" },
-            { id: 'band_south', name: 'Southern Bands',         buff: 'Energy Regen x3',        type: 'energy_mult', value: 3.0,  cost: 1400, d: "M8,75 L192,75 L190,88 L10,88 Z" },
-            { id: 'polar_hex',  name: 'Polar Hexagon',          buff: 'Global Multiplier x2.5',   type: 'mult_total',  value: 2.5,  cost: 1600, d: "M80,5 L120,5 L140,15 L120,25 L80,25 L60,15 Z" },
-            { id: 'storm_belt', name: 'Equatorial Storm Belt',  buff: 'Click Power +400%',        type: 'click',       value: 4.0,  cost: 1800, d: "M10,38 L190,38 L188,52 L12,52 Z" },
-            { id: 'jupiter_core',name:'Metallic Core',          buff: 'Global Multiplier x3',     type: 'mult_total',  value: 3.0,  cost: 1900, d: "M70,28 L130,28 L140,55 L105,75 L65,55 Z" },
-            { id: 'amalthea',   name: 'Amalthea',               buff: 'RP Gain x1.5',             type: 'rp_mult',     value: 1.5,  cost: 2000, d: "M165,28 L188,22 L190,38 L170,42 Z" }
+            { id: 'grs',          name: 'Great Red Spot',        buff: 'Global Multiplier x2',     type: 'mult_total',  value: 2.0,  cost: 600,  d: "M96,59 A16,9 0 1,1 128,59 A16,9 0 1,1 96,59 Z" },
+            { id: 'europa',       name: 'Europa',                buff: 'All Production x1.5',      type: 'all_prod',    value: 1.5,  cost: 700,  d: "M20,30 A8,8 0 1,1 36,30 A8,8 0 1,1 20,30 Z" },
+            { id: 'ganymede',     name: 'Ganymede',              buff: 'Upgrade Cost -15%',        type: 'cost',        value: 0.15, cost: 800,  d: "M162,28 A10,10 0 1,1 182,28 A10,10 0 1,1 162,28 Z" },
+            { id: 'io',           name: 'Io',                    buff: 'Click Power +300%',        type: 'click',       value: 3.0,  cost: 900,  d: "M14,68 A8,8 0 1,1 30,68 A8,8 0 1,1 14,68 Z" },
+            { id: 'callisto',     name: 'Callisto',              buff: 'Idle Power +300%',         type: 'idle',        value: 3.0,  cost: 1000, d: "M167,68 A9,9 0 1,1 185,68 A9,9 0 1,1 167,68 Z" },
+            { id: 'band_north',   name: 'Northern Bands',        buff: 'Energy Regen x3',        type: 'energy_mult', value: 3.0,  cost: 1200, d: "M52,25 Q100,20 148,25 L152,35 Q100,31 48,35 Z" },
+            { id: 'band_south',   name: 'Southern Bands',        buff: 'Energy Regen x3',        type: 'energy_mult', value: 3.0,  cost: 1400, d: "M49,68 Q100,74 151,68 L146,79 Q100,84 54,79 Z" },
+            { id: 'polar_hex',    name: 'Polar Hexagon',         buff: 'Global Multiplier x2.5',   type: 'mult_total',  value: 2.5,  cost: 1600, d: "M84,8 L116,8 L128,15 L116,21 L84,21 L72,15 Z" },
+            { id: 'storm_belt',   name: 'Equatorial Storm Belt', buff: 'Click Power +400%',        type: 'click',       value: 4.0,  cost: 1800, d: "M45,41 Q75,37 100,41 Q125,45 155,41 L156,50 Q125,54 100,50 Q75,46 44,50 Z" },
+            { id: 'jupiter_core', name: 'Metallic Core',         buff: 'Global Multiplier x3',     type: 'mult_total',  value: 3.0,  cost: 1900, d: "M64,53 Q78,51 92,57 Q88,67 70,66 Q56,62 64,53 Z" },
+            { id: 'amalthea',     name: 'Amalthea',              buff: 'RP Gain x1.5',             type: 'rp_mult',     value: 1.5,  cost: 2000, d: "M154,44 Q161,40 166,46 Q162,52 155,49 Z" }
         ]
     },
     {
         id: 'saturn',
         name: 'Saturn',
         color: '#e6e600',
+        mapType: 'ringed',
+        globe: { cx: 100, cy: 50, rx: 38, ry: 36, moons: [[28, 22], [170, 22], [32, 76], [166, 76], [146, 58]] },
         energyMax: 8000,
         energyRegen: 12.5,
         regions: [
-            { id: 'rings_a',    name: 'A Ring',              buff: 'Global Multiplier x3.5',  type: 'mult_total', value: 3.5,  cost: 2500,  d: "M8,45 Q50,15 192,45 L190,52 Q50,22 10,52 Z" },
-            { id: 'rings_b',    name: 'B Ring (Brightest)',   buff: 'Global Multiplier x4',    type: 'mult_total', value: 4.0,  cost: 3000,  d: "M12,55 Q55,28 188,55 L186,62 Q52,35 14,62 Z" },
-            { id: 'rings_c',    name: 'C Ring',              buff: 'Idle Power +500%',         type: 'idle',       value: 5.0,  cost: 3500,  d: "M15,38 Q55,8 185,38 L183,45 Q52,15 17,45 Z" },
-            { id: 'titan',      name: 'Titan',               buff: 'Idle Power +600%',         type: 'idle',       value: 6.0,  cost: 4000,  d: "M35,18 L72,12 L85,42 L48,48 Z" },
-            { id: 'enceladus',  name: 'Enceladus',           buff: 'Energy Regen x2',        type: 'energy_mult',value: 2.0,  cost: 4500,  d: "M118,58 L150,52 L158,82 L128,88 Z" },
-            { id: 'mimas',      name: 'Mimas',               buff: 'Upgrade Cost -20%',        type: 'cost',       value: 0.2,  cost: 5000,  d: "M158,15 L182,10 L188,30 L165,35 Z" },
-            { id: 'rhea',       name: 'Rhea',                buff: 'Click Power +600%',        type: 'click',      value: 6.0,  cost: 5500,  d: "M38,68 L70,62 L75,88 L42,92 Z" },
-            { id: 'dione',      name: 'Dione',               buff: 'RP Gain x2',               type: 'rp_mult',    value: 2.0,  cost: 6000,  d: "M155,62 L182,58 L185,80 L158,85 Z" },
-            { id: 'saturn_poles',name:'Saturn Storm Poles',  buff: 'All Production x2',        type: 'all_prod',   value: 2.0,  cost: 7000,  d: "M70,5 L132,5 L135,15 L68,15 Z" },
-            { id: 'cassini_div',name: 'Cassini Division',    buff: 'Global Multiplier x5',     type: 'mult_total', value: 5.0,  cost: 7500,  d: "M12,62 Q55,35 188,62 L186,68 Q52,42 14,68 Z" },
-            { id: 'saturn_core',name: 'Saturn Core',         buff: 'Global Multiplier x6',     type: 'mult_total', value: 6.0,  cost: 8000,  d: "M72,25 L128,25 L140,68 L100,80 L60,68 Z" }
+            { id: 'rings_a',      name: 'A Ring',             buff: 'Global Multiplier x3.5',  type: 'mult_total', value: 3.5,  cost: 2500,  d: "M14,50 A86,20 -10 1,0 186,50 A86,20 -10 1,0 14,50 Z M24,50 A76,17 -10 1,1 176,50 A76,17 -10 1,1 24,50 Z" },
+            { id: 'rings_b',      name: 'B Ring (Brightest)', buff: 'Global Multiplier x4',    type: 'mult_total', value: 4.0,  cost: 3000,  d: "M30,50 A70,15 -10 1,0 170,50 A70,15 -10 1,0 30,50 Z M42,50 A58,12 -10 1,1 158,50 A58,12 -10 1,1 42,50 Z" },
+            { id: 'rings_c',      name: 'C Ring',             buff: 'Idle Power +500%',         type: 'idle',       value: 5.0,  cost: 3500,  d: "M44,50 A56,11 -10 1,0 156,50 A56,11 -10 1,0 44,50 Z M54,50 A46,9 -10 1,1 146,50 A46,9 -10 1,1 54,50 Z" },
+            { id: 'titan',        name: 'Titan',              buff: 'Idle Power +600%',         type: 'idle',       value: 6.0,  cost: 4000,  d: "M18,22 A10,10 0 1,1 38,22 A10,10 0 1,1 18,22 Z" },
+            { id: 'enceladus',    name: 'Enceladus',          buff: 'Energy Regen x2',        type: 'energy_mult',value: 2.0,  cost: 4500,  d: "M139,58 A7,7 0 1,1 153,58 A7,7 0 1,1 139,58 Z" },
+            { id: 'mimas',        name: 'Mimas',              buff: 'Upgrade Cost -20%',        type: 'cost',       value: 0.2,  cost: 5000,  d: "M164,22 A6,6 0 1,1 176,22 A6,6 0 1,1 164,22 Z" },
+            { id: 'rhea',         name: 'Rhea',               buff: 'Click Power +600%',        type: 'click',      value: 6.0,  cost: 5500,  d: "M24,76 A8,8 0 1,1 40,76 A8,8 0 1,1 24,76 Z" },
+            { id: 'dione',        name: 'Dione',              buff: 'RP Gain x2',               type: 'rp_mult',    value: 2.0,  cost: 6000,  d: "M159,76 A7,7 0 1,1 173,76 A7,7 0 1,1 159,76 Z" },
+            { id: 'saturn_poles', name: 'Saturn Storm Poles', buff: 'All Production x2',        type: 'all_prod',   value: 2.0,  cost: 7000,  d: "M82,16 L118,16 L124,24 L100,28 L76,24 Z" },
+            { id: 'cassini_div',  name: 'Cassini Division',   buff: 'Global Multiplier x5',     type: 'mult_total', value: 5.0,  cost: 7500,  d: "M24,50 A76,17 -10 1,0 176,50 A76,17 -10 1,0 24,50 Z M30,50 A70,15 -10 1,1 170,50 A70,15 -10 1,1 30,50 Z" },
+            { id: 'saturn_core',  name: 'Saturn Core',        buff: 'Global Multiplier x6',     type: 'mult_total', value: 6.0,  cost: 8000,  d: "M74,30 Q100,26 126,30 L132,44 Q100,48 68,44 Z M68,56 Q100,60 132,56 L124,74 Q100,82 76,74 Z" }
         ]
     },
     {
         id: 'neptune',
         name: 'Neptune',
         color: '#3366ff',
+        mapType: 'globe',
+        globe: { cx: 100, cy: 50, rx: 50, ry: 44, moons: [[28, 34], [174, 24], [24, 68]] },
         energyMax: 25000,
         energyRegen: 12.5,
         regions: [
-            { id: 'triton',      name: 'Triton',               buff: 'RP Gain x2.5',             type: 'rp_mult',    value: 2.5,  cost: 9000,  d: "M45,38 L85,28 L98,58 L58,68 Z" },
-            { id: 'darkspot',    name: 'Great Dark Spot',       buff: 'Global Multiplier x8',     type: 'mult_total', value: 8.0,  cost: 10000, d: "M105,38 Q128,18 172,38 T132,58 Z" },
-            { id: 'neptune_core',name: 'Frozen Core',           buff: 'All Costs -25%',           type: 'cost',       value: 0.25, cost: 12000, d: "M75,68 L125,68 L122,94 L78,94 Z" },
-            { id: 'nereid',      name: 'Nereid',                buff: 'Click Power +1000%',        type: 'click',      value: 10.0, cost: 14000, d: "M155,20 L182,15 L188,38 L162,42 Z" },
-            { id: 'proteus',     name: 'Proteus',               buff: 'Idle Power +1000%',         type: 'idle',       value: 10.0, cost: 16000, d: "M15,50 L48,44 L52,68 L18,72 Z" },
-            { id: 'polar_vortex',name: 'Polar Vortex',          buff: 'Energy Regen x2',         type: 'energy_mult',value: 2.0,  cost: 18000, d: "M72,5 L128,5 L132,18 L68,18 Z" },
-            { id: 'nep_ring',    name: 'Adams Ring',            buff: 'Global Multiplier x7',     type: 'mult_total', value: 7.0,  cost: 20000, d: "M10,32 Q50,5 190,32 L188,40 Q48,12 12,40 Z" },
-            { id: 'storm_bands', name: 'Methane Storm Bands',   buff: 'All Production x2.5',      type: 'all_prod',   value: 2.5,  cost: 22000, d: "M10,45 L190,45 L188,58 L12,58 Z" },
-            { id: 'nep_magnetic',name: 'Magnetic Pole',         buff: 'Global Multiplier x10',    type: 'mult_total', value: 10.0, cost: 24000, d: "M72,88 L128,88 L132,98 L68,98 Z" },
-            { id: 'deep_ocean',  name: 'Water-Ice Mantle',      buff: 'Global Multiplier x3',     type: 'mult_total', value: 3.0,  cost: 25000, d: "M48,20 L152,20 L165,68 L100,80 L35,68 Z" }
+            { id: 'triton',       name: 'Triton',              buff: 'RP Gain x2.5',             type: 'rp_mult',    value: 2.5,  cost: 9000,  d: "M19,34 A9,9 0 1,1 37,34 A9,9 0 1,1 19,34 Z" },
+            { id: 'darkspot',     name: 'Great Dark Spot',     buff: 'Global Multiplier x8',     type: 'mult_total', value: 8.0,  cost: 10000, d: "M96,46 A16,9 -8 1,1 128,46 A16,9 -8 1,1 96,46 Z" },
+            { id: 'neptune_core', name: 'Frozen Core',         buff: 'All Costs -25%',           type: 'cost',       value: 0.25, cost: 12000, d: "M76,74 Q100,70 124,74 L116,88 Q100,93 84,88 Z" },
+            { id: 'nereid',       name: 'Nereid',              buff: 'Click Power +1000%',        type: 'click',      value: 10.0, cost: 14000, d: "M167,24 A7,7 0 1,1 181,24 A7,7 0 1,1 167,24 Z" },
+            { id: 'proteus',      name: 'Proteus',             buff: 'Idle Power +1000%',         type: 'idle',       value: 10.0, cost: 16000, d: "M17,68 A7,7 0 1,1 31,68 A7,7 0 1,1 17,68 Z" },
+            { id: 'polar_vortex', name: 'Polar Vortex',        buff: 'Energy Regen x2',         type: 'energy_mult',value: 2.0,  cost: 18000, d: "M78,9 Q100,5 122,9 L132,19 Q100,23 68,19 Z" },
+            { id: 'nep_ring',     name: 'Adams Ring',          buff: 'Global Multiplier x7',     type: 'mult_total', value: 7.0,  cost: 20000, d: "M34,50 A66,14 12 1,0 166,50 A66,14 12 1,0 34,50 Z M42,50 A58,11 12 1,1 158,50 A58,11 12 1,1 42,50 Z" },
+            { id: 'storm_bands',  name: 'Methane Storm Bands', buff: 'All Production x2.5',      type: 'all_prod',   value: 2.5,  cost: 22000, d: "M54,28 Q100,22 146,28 L149,38 Q100,33 51,38 Z" },
+            { id: 'nep_magnetic', name: 'Magnetic Pole',       buff: 'Global Multiplier x10',    type: 'mult_total', value: 10.0, cost: 24000, d: "M60,57 Q74,54 86,62 Q82,72 64,70 Q54,65 60,57 Z" },
+            { id: 'deep_ocean',   name: 'Water-Ice Mantle',    buff: 'Global Multiplier x3',     type: 'mult_total', value: 3.0,  cost: 25000, d: "M88,58 Q114,54 142,58 L136,71 Q110,75 86,70 Z" }
         ]
     },
     {
         id: 'pluto',
         name: 'Pluto (Outer Rim)',
         color: '#ccccff',
+        mapType: 'globe',
+        globe: { cx: 106, cy: 50, rx: 43, ry: 42, moons: [[34, 42], [176, 28], [172, 74]] },
         energyMax: 80000,
         energyRegen: 12.5,
         regions: [
-            { id: 'charon',    name: 'Charon',                      buff: 'Final Multiplier x12',    type: 'mult_total', value: 12.0, cost: 30000, d: "M25,25 L65,25 L65,62 L25,62 Z" },
-            { id: 'heart',     name: 'Tombaugh Regio (The Heart)',   buff: 'All Production x3',       type: 'all_prod',   value: 3.0,  cost: 40000, d: "M95,38 Q118,18 142,38 L100,78 L58,38 Q82,18 95,38 Z" },
-            { id: 'norgay',    name: 'Norgay Montes',               buff: 'Click Power +2000%',       type: 'click',      value: 20.0, cost: 50000, d: "M148,55 L182,48 L188,75 L158,80 Z" },
-            { id: 'sputnik',   name: 'Sputnik Planitia',            buff: 'Idle Power +2000%',        type: 'idle',       value: 20.0, cost: 60000, d: "M58,38 L95,38 L100,78 L50,70 Z" },
-            { id: 'pluto_poles',name:'Polar Ice Plains',             buff: 'Energy Regen x2',       type: 'energy_mult',value: 2.0, cost: 70000, d: "M40,5 L165,5 L168,18 L38,18 Z" },
-            { id: 'hydra',     name: 'Hydra Moon',                  buff: 'RP Gain x3',               type: 'rp_mult',    value: 3.0,  cost: 75000, d: "M165,22 L190,18 L192,40 L168,44 Z" },
-            { id: 'nix_moon',  name: 'Nix Moon',                    buff: 'Global Multiplier x4',     type: 'mult_total', value: 4.0,  cost: 78000, d: "M10,30 L35,25 L38,50 L12,54 Z" },
-            { id: 'pluto_core',name: 'Ancient Frozen Core',         buff: 'Global Multiplier x15',    type: 'mult_total', value: 15.0, cost: 80000, d: "M65,25 L142,38 L158,80 L100,92 L40,70 L25,62 Z" }
+            { id: 'charon',      name: 'Charon',                     buff: 'Final Multiplier x12',    type: 'mult_total', value: 12.0, cost: 30000, d: "M16,42 A18,18 0 1,1 52,42 A18,18 0 1,1 16,42 Z" },
+            { id: 'heart',       name: 'Tombaugh Regio (The Heart)', buff: 'All Production x3',       type: 'all_prod',   value: 3.0,  cost: 40000, d: "M108,35 C115,24 134,26 135,41 C135,54 116,66 108,73 C99,66 81,54 81,41 C82,26 101,24 108,35 Z" },
+            { id: 'norgay',      name: 'Norgay Montes',              buff: 'Click Power +2000%',       type: 'click',      value: 20.0, cost: 50000, d: "M122,56 Q137,53 145,64 L136,78 Q120,82 114,72 Z" },
+            { id: 'sputnik',     name: 'Sputnik Planitia',           buff: 'Idle Power +2000%',        type: 'idle',       value: 20.0, cost: 60000, d: "M84,36 Q96,31 106,40 L105,66 Q88,61 82,48 Z" },
+            { id: 'pluto_poles', name: 'Polar Ice Plains',           buff: 'Energy Regen x2',       type: 'energy_mult',value: 2.0,  cost: 70000, d: "M78,14 Q106,7 134,14 L138,24 Q106,20 74,24 Z" },
+            { id: 'hydra',       name: 'Hydra Moon',                 buff: 'RP Gain x3',               type: 'rp_mult',    value: 3.0,  cost: 75000, d: "M168,26 Q178,20 185,28 Q182,36 171,34 Z" },
+            { id: 'nix_moon',    name: 'Nix Moon',                   buff: 'Global Multiplier x4',     type: 'mult_total', value: 4.0,  cost: 78000, d: "M165,73 Q174,67 180,75 Q176,82 167,79 Z" },
+            { id: 'pluto_core',  name: 'Ancient Frozen Core',        buff: 'Global Multiplier x15',    type: 'mult_total', value: 15.0, cost: 80000, d: "M76,72 Q106,78 134,74 L126,87 Q106,93 86,87 Z" }
         ]
     },
     {
         id: 'interstellar',
         name: 'Interstellar Space',
         color: '#aaaaaa',
+        mapType: 'space',
         energyMax: 200000,
         energyRegen: 12.5,
         regions: [
-            { id: 'oort_cloud',     name: 'The Oort Cloud',            buff: 'Global Multiplier x5',     type: 'mult_total', value: 5.0,  cost: 100000, d: "M10,10 Q50,0 100,10 T190,10 L190,90 Q150,100 100,90 T10,90 Z" },
-            { id: 'voyager_zone',   name: 'Voyager Deadzone',          buff: 'All Production x4',        type: 'all_prod',   value: 4.0,  cost: 120000, d: "M20,40 L60,35 L65,65 L25,70 Z" },
-            { id: 'rogue_planet',   name: 'Wandering Rogue Planet',    buff: 'Click Power +5000%',       type: 'click',      value: 50.0, cost: 150000, d: "M140,40 L180,35 L185,65 L145,70 Z" },
-            { id: 'heliopause',     name: 'Heliopause Border',         buff: 'Energy Regen x2',       type: 'energy_mult',value: 2.0, cost: 180000, d: "M70,20 L130,20 L135,80 L65,80 Z" },
-            { id: 'dark_matter_sea',name: 'Dark Matter Sea',           buff: 'Global Multiplier x10',    type: 'mult_total', value: 10.0, cost: 200000, d: "M80,30 L120,30 L125,70 L75,70 Z" }
+            { id: 'oort_cloud',      name: 'The Oort Cloud',         buff: 'Global Multiplier x5',     type: 'mult_total', value: 5.0,  cost: 100000, d: "M22,50 A78,42 0 1,0 178,50 A78,42 0 1,0 22,50 Z M36,50 A64,33 0 1,1 164,50 A64,33 0 1,1 36,50 Z" },
+            { id: 'voyager_zone',    name: 'Voyager Deadzone',       buff: 'All Production x4',        type: 'all_prod',   value: 4.0,  cost: 120000, d: "M42,38 L70,29 L76,46 L52,58 L38,52 Z" },
+            { id: 'rogue_planet',    name: 'Wandering Rogue Planet', buff: 'Click Power +5000%',       type: 'click',      value: 50.0, cost: 150000, d: "M140,46 A13,13 0 1,1 166,46 A13,13 0 1,1 140,46 Z" },
+            { id: 'heliopause',      name: 'Heliopause Border',      buff: 'Energy Regen x2',       type: 'energy_mult',value: 2.0,  cost: 180000, d: "M64,18 Q44,50 64,82 L78,76 Q62,50 78,24 Z" },
+            { id: 'dark_matter_sea', name: 'Dark Matter Sea',        buff: 'Global Multiplier x10',    type: 'mult_total', value: 10.0, cost: 200000, d: "M84,32 Q108,24 128,40 Q134,62 110,72 Q84,70 80,48 Z" }
         ]
     },
     {
         id: 'alpha_centauri',
         name: 'Alpha Centauri System',
         color: '#ffcc66',
+        mapType: 'space',
         energyMax: 450000,
         energyRegen: 12.5,
         regions: [
-            { id: 'proxima_b',      name: 'Proxima Centauri b',      buff: 'Global Multiplier x15',     type: 'mult_total', value: 15.0, cost: 250000, d: "M30,30 Q60,10 90,30 L85,70 Q55,90 25,70 Z" },
-            { id: 'alpha_a',        name: 'Centauri A Core',         buff: 'Idle Power +10000%',        type: 'idle',       value: 100.0,cost: 300000, d: "M110,30 Q140,10 170,30 L165,70 Q135,90 105,70 Z" },
-            { id: 'alpha_b',        name: 'Centauri B Core',         buff: 'Click Power +10000%',       type: 'click',      value: 100.0,cost: 350000, d: "M90,30 L110,30 L105,70 L85,70 Z" },
-            { id: 'binary_bridge',  name: 'Binary Star Bridge',      buff: 'All Production x5',         type: 'all_prod',   value: 5.0,  cost: 400000, d: "M70,40 L130,40 L125,60 L65,60 Z" },
-            { id: 'centauri_dyson', name: 'Dyson Sphere Prototype',  buff: 'Global Multiplier x25',     type: 'mult_total', value: 25.0, cost: 450000, d: "M50,15 L150,15 L155,85 L45,85 Z" }
+            { id: 'proxima_b',      name: 'Proxima Centauri b',     buff: 'Global Multiplier x15',     type: 'mult_total', value: 15.0, cost: 250000, d: "M18,52 A13,13 0 1,1 44,52 A13,13 0 1,1 18,52 Z" },
+            { id: 'alpha_a',        name: 'Centauri A Core',        buff: 'Idle Power +10000%',        type: 'idle',       value: 100.0,cost: 300000, d: "M58,42 A18,18 0 1,1 94,42 A18,18 0 1,1 58,42 Z" },
+            { id: 'alpha_b',        name: 'Centauri B Core',        buff: 'Click Power +10000%',       type: 'click',      value: 100.0,cost: 350000, d: "M114,56 A15,15 0 1,1 144,56 A15,15 0 1,1 114,56 Z" },
+            { id: 'binary_bridge',  name: 'Binary Star Bridge',     buff: 'All Production x5',         type: 'all_prod',   value: 5.0,  cost: 400000, d: "M86,38 Q106,30 124,48 L116,58 Q100,44 82,48 Z" },
+            { id: 'centauri_dyson', name: 'Dyson Sphere Prototype', buff: 'Global Multiplier x25',     type: 'mult_total', value: 25.0, cost: 450000, d: "M150,50 A22,22 0 1,1 194,50 A22,22 0 1,1 150,50 Z M159,50 A13,13 0 1,0 185,50 A13,13 0 1,0 159,50 Z" }
         ]
     },
     {
         id: 'galactic_center',
         name: 'The Galactic Center',
         color: '#ff33ff',
+        mapType: 'space',
         energyMax: 750000,
         energyRegen: 12.5,
         regions: [
-            { id: 'orion_nebula',     name: 'Orion Nebula',                  buff: 'All Production x6',            type: 'all_prod',   value: 6.0,  cost: 500000, d: "M10,20 Q60,5 110,20 L105,40 Q55,25 5,40 Z" },
-            { id: 'pillars_creation', name: 'Pillars of Creation',           buff: 'Global Multiplier x35',        type: 'mult_total', value: 35.0, cost: 550000, d: "M130,10 L160,10 L165,90 L125,90 Z" },
-            { id: 'neutron_star',     name: 'Pulsar Matrix',                 buff: 'RP Gain x10',                  type: 'rp_mult',    value: 10.0, cost: 600000, d: "M20,60 L80,55 L85,85 L15,90 Z" },
-            { id: 'accretion_disk',   name: 'Accretion Disk',                buff: 'Energy Regen x2',           type: 'energy_mult',value: 2.0, cost: 650000, d: "M40,30 Q100,10 160,30 L155,70 Q95,90 35,70 Z" },
-            { id: 'sagittarius_a',    name: 'Sagittarius A*',                buff: 'Global Multiplier x50',        type: 'mult_total', value: 50.0, cost: 750000, d: "M70,30 A30,30 0 1,1 130,70 A30,30 0 1,1 70,30 Z" }
+            { id: 'orion_nebula',     name: 'Orion Nebula',        buff: 'All Production x6',            type: 'all_prod',   value: 6.0,  cost: 500000, d: "M14,26 Q38,10 62,24 Q74,38 56,50 Q30,54 16,38 Z" },
+            { id: 'pillars_creation', name: 'Pillars of Creation', buff: 'Global Multiplier x35',        type: 'mult_total', value: 35.0, cost: 550000, d: "M142,84 L146,32 Q152,24 156,36 L158,84 Z M162,84 L165,42 Q170,36 174,46 L176,84 Z M179,84 L181,56 Q185,51 188,58 L190,84 Z" },
+            { id: 'neutron_star',     name: 'Pulsar Matrix',       buff: 'RP Gain x10',                  type: 'rp_mult',    value: 10.0, cost: 600000, d: "M34,64 L40,72 L52,74 L40,78 L34,88 L28,78 L16,74 L28,72 Z" },
+            { id: 'accretion_disk',   name: 'Accretion Disk',      buff: 'Energy Regen x2',           type: 'energy_mult',value: 2.0,  cost: 650000, d: "M62,50 A38,15 -14 1,0 138,50 A38,15 -14 1,0 62,50 Z M82,50 A18,7 -14 1,1 118,50 A18,7 -14 1,1 82,50 Z" },
+            { id: 'sagittarius_a',    name: 'Sagittarius A*',      buff: 'Global Multiplier x50',        type: 'mult_total', value: 50.0, cost: 750000, d: "M84,50 A16,16 0 1,1 116,50 A16,16 0 1,1 84,50 Z" }
         ]
     },
     {
         id: 'andromeda',
         name: 'Andromeda Galaxy',
         color: '#ff00aa',
+        mapType: 'space',
         energyMax: 1000000,
         energyRegen: 12.5,
         regions: [
-            { id: 'andromeda_edge',   name: 'Andromeda Edge',                buff: 'Energy Regen x2',           type: 'energy_mult',value: 2.0, cost: 800000, d: "M20,20 Q50,0 80,20 T140,20 L140,80 Q110,100 80,80 T20,80 Z" },
-            { id: 'm32',              name: 'M32 Satellite',                 buff: 'All Production x8',            type: 'all_prod',   value: 8.0,  cost: 850000, d: "M150,15 L180,10 L185,40 L155,45 Z" },
-            { id: 'm110',             name: 'M110 Satellite',                buff: 'Global Multiplier x60',        type: 'mult_total', value: 60.0, cost: 900000, d: "M10,80 L40,75 L45,95 L15,100 Z" },
-            { id: 'andromeda_arms',   name: 'Spiral Arms',                   buff: 'Idle Power +20000%',           type: 'idle',       value: 200.0,cost: 930000, d: "M50,50 A40,40 0 0,1 130,50 A40,40 0 0,1 50,50" },
-            { id: 'andromeda_core',   name: 'Andromeda Core',                buff: 'RP Gain x20',                  type: 'rp_mult',    value: 20.0, cost: 960000, d: "M80,40 L100,40 L105,60 L75,60 Z" },
-            { id: 'supermassive',     name: 'Supermassive Black Hole',       buff: 'Click Power +20000%',          type: 'click',      value: 200.0,cost: 980000, d: "M85,45 A5,5 0 1,1 95,45 A5,5 0 1,1 85,45" },
-            { id: 'universal_nexus',  name: 'Universal Nexus',               buff: 'Global Multiplier x100',       type: 'mult_total', value: 100.0,cost: 1000000,d: "M0,0 L200,0 L200,100 L0,100 Z" }
+            { id: 'andromeda_edge',  name: 'Andromeda Edge',          buff: 'Energy Regen x2',           type: 'energy_mult',value: 2.0,  cost: 800000, d: "M18,50 A82,38 -12 1,0 182,50 A82,38 -12 1,0 18,50 Z M32,50 A68,30 -12 1,1 168,50 A68,30 -12 1,1 32,50 Z" },
+            { id: 'm32',             name: 'M32 Satellite',           buff: 'All Production x8',            type: 'all_prod',   value: 8.0,  cost: 850000, d: "M154,22 A11,9 -20 1,1 176,22 A11,9 -20 1,1 154,22 Z" },
+            { id: 'm110',            name: 'M110 Satellite',          buff: 'Global Multiplier x60',        type: 'mult_total', value: 60.0, cost: 900000, d: "M20,76 A14,9 15 1,1 48,76 A14,9 15 1,1 20,76 Z" },
+            { id: 'andromeda_arms',  name: 'Spiral Arms',             buff: 'Idle Power +20000%',           type: 'idle',       value: 200.0,cost: 930000, d: "M42,58 Q74,20 128,30 Q158,38 152,58 Q138,38 104,36 Q68,34 52,58 Z M158,42 Q126,80 72,70 Q42,62 48,42 Q62,62 96,64 Q132,66 148,42 Z" },
+            { id: 'andromeda_core',  name: 'Andromeda Core',          buff: 'RP Gain x20',                  type: 'rp_mult',    value: 20.0, cost: 960000, d: "M78,50 A22,15 -12 1,1 122,50 A22,15 -12 1,1 78,50 Z" },
+            { id: 'supermassive',    name: 'Supermassive Black Hole', buff: 'Click Power +20000%',          type: 'click',      value: 200.0,cost: 980000, d: "M92,50 A8,8 0 1,1 108,50 A8,8 0 1,1 92,50 Z" },
+            { id: 'universal_nexus', name: 'Universal Nexus',         buff: 'Global Multiplier x100',       type: 'mult_total', value: 100.0,cost: 1000000,d: "M18,22 L28,14 L38,22 L28,30 Z M162,78 L172,70 L182,78 L172,86 Z" }
         ]
     }
 ];
@@ -3633,6 +3647,7 @@ const ACTIVE_SKILL_POOL = [
                         if (!gameState.invasion.conqueredRegions.includes(selectedRegionId)) {
                             gameState.invasion.conqueredRegions.push(selectedRegionId);
                             showToast('Region Conquered!', `Orbital strike pulverized ${selectedRegionId}!`);
+                            triggerInvasionConquestFX(planetData.color, false);
                             recalculatePowers();
                             checkPlanetClear();
                         }
@@ -3671,16 +3686,19 @@ const ACTIVE_SKILL_POOL = [
             if (gameState.invasion) {
                 const planetData = planetsData[gameState.invasion.currentPlanet];
                 if (planetData) {
+                    let newlyConquered = false;
                     planetData.regions.forEach(r => {
                         let prog = (gameState.invasion.regionProgress[r.id] || 0) + 25;
                         if (prog >= 100) {
                             prog = 100;
                             if (!gameState.invasion.conqueredRegions.includes(r.id)) {
                                 gameState.invasion.conqueredRegions.push(r.id);
+                                newlyConquered = true;
                             }
                         }
                         gameState.invasion.regionProgress[r.id] = prog;
                     });
+                    if (newlyConquered) triggerInvasionConquestFX(planetData.color, false);
                     recalculatePowers();
                     checkPlanetClear();
                 }
@@ -4922,6 +4940,98 @@ function selectRegion(regionId) {
     updateInvasionUI();
 }
 
+function triggerInvasionConquestFX(color, isPlanetClear = false) {
+    if (window.PixelScene) {
+        if (isPlanetClear && PixelScene.planetConquered) {
+            PixelScene.planetConquered(color);
+        } else if (!isPlanetClear && PixelScene.regionConquered) {
+            PixelScene.regionConquered(color);
+        }
+    }
+    const mapBox = document.getElementById('invasion-map-container');
+    if (mapBox) {
+        const cls = isPlanetClear ? 'map-planet-clear-flash' : 'map-conquest-flash';
+        mapBox.classList.remove('map-conquest-flash', 'map-planet-clear-flash');
+        void mapBox.offsetWidth;
+        mapBox.classList.add(cls);
+        setTimeout(() => mapBox.classList.remove(cls), isPlanetClear ? 1100 : 650);
+    }
+}
+
+function buildRealisticMapBackdrop(planet) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mkEl = (tag, attrs = {}) => {
+        const el = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+    };
+
+    const gBg = mkEl('g', { class: 'map-backdrop', 'pointer-events': 'none' });
+
+    // Subtle deep-space stars
+    const starCoords = [[12,12],[34,8],[62,16],[88,7],[142,10],[178,14],[189,44],[16,78],[52,88],[132,90],[172,88],[8,46],[192,68]];
+    starCoords.forEach(([x, y], i) => {
+        gBg.appendChild(mkEl('rect', {
+            x, y,
+            width: i % 3 === 0 ? 1.4 : 0.9,
+            height: i % 3 === 0 ? 1.4 : 0.9,
+            class: 'map-star'
+        }));
+    });
+
+    const defs = mkEl('defs');
+    const grad = mkEl('radialGradient', { id: 'map-planet-grad', cx: '38%', cy: '36%', r: '68%' });
+    grad.appendChild(mkEl('stop', { offset: '0%', 'stop-color': planet.color, 'stop-opacity': '0.32' }));
+    grad.appendChild(mkEl('stop', { offset: '65%', 'stop-color': planet.color, 'stop-opacity': '0.12' }));
+    grad.appendChild(mkEl('stop', { offset: '100%', 'stop-color': '#0b061d', 'stop-opacity': '0.85' }));
+    defs.appendChild(grad);
+    gBg.appendChild(defs);
+
+    if (planet.mapType === 'world') {
+        // Global projection surface + latitude/longitude graticule
+        gBg.appendChild(mkEl('rect', { x: 2, y: 2, width: 196, height: 96, fill: 'url(#map-planet-grad)', class: 'map-ocean-plate' }));
+        [20, 35, 50, 65, 80].forEach(y => {
+            gBg.appendChild(mkEl('line', { x1: 2, y1: y, x2: 198, y2: y, class: y === 50 ? 'map-grid-eq' : 'map-grid-line' }));
+        });
+        [25, 50, 75, 100, 125, 150, 175].forEach(x => {
+            const bend = (x - 100) * 0.14;
+            gBg.appendChild(mkEl('path', {
+                d: `M${x},2 Q${x + bend},50 ${x},98`,
+                class: x === 100 ? 'map-grid-eq' : 'map-grid-line'
+            }));
+        });
+        if (planet.id === 'mars') {
+            [[66,28,7],[162,74,6],[90,74,4]].forEach(([cx, cy, r]) => {
+                gBg.appendChild(mkEl('circle', { cx, cy, r, class: 'map-crater-ring' }));
+            });
+        }
+    } else if (planet.globe) {
+        const { cx, cy, rx, ry, moons = [] } = planet.globe;
+        // Orbital ellipses for moons
+        gBg.appendChild(mkEl('ellipse', { cx, cy, rx: Math.min(96, rx + 36), ry: Math.min(47, ry + 4), class: 'map-orbit-line' }));
+        gBg.appendChild(mkEl('ellipse', { cx, cy, rx: Math.min(92, rx + 22), ry: Math.min(43, ry - 4), class: 'map-orbit-line' }));
+        // Planet atmospheric halo & sphere
+        gBg.appendChild(mkEl('ellipse', { cx, cy, rx: rx + 3, ry: ry + 3, stroke: planet.color, class: 'map-planet-limb' }));
+        gBg.appendChild(mkEl('ellipse', { cx, cy, rx, ry, fill: 'url(#map-planet-grad)', stroke: planet.color, class: 'map-planet-disc' }));
+        // Subtle spherical grid lines inside globe
+        gBg.appendChild(mkEl('path', { d: `M${cx - rx},${cy} Q${cx},${cy + ry * 0.24} ${cx + rx},${cy}`, class: 'map-grid-line' }));
+        gBg.appendChild(mkEl('path', { d: `M${cx},${cy - ry} Q${cx + rx * 0.22},${cy} ${cx},${cy + ry}`, class: 'map-grid-line' }));
+        // Orbit links to moons
+        moons.forEach(([mx, my]) => {
+            gBg.appendChild(mkEl('line', { x1: cx, y1: cy, x2: mx, y2: my, class: 'map-moon-link' }));
+        });
+    } else {
+        // Deep-space astronomical tactical radar grid
+        [18, 36, 56, 78].forEach(r => {
+            gBg.appendChild(mkEl('ellipse', { cx: 100, cy: 50, rx: r * 1.15, ry: r * 0.56, class: 'map-orbit-line' }));
+        });
+        gBg.appendChild(mkEl('line', { x1: 6, y1: 50, x2: 194, y2: 50, class: 'map-grid-line' }));
+        gBg.appendChild(mkEl('line', { x1: 100, y1: 4, x2: 100, y2: 96, class: 'map-grid-line' }));
+    }
+
+    return gBg;
+}
+
 function updateInvasionUI() {
     const planet = planetsData[gameState.invasion.currentPlanet];
     if (!planet) return;
@@ -5010,13 +5120,18 @@ function updateInvasionUI() {
 
     // Dynamic map generation
     const mapSvg = document.getElementById('invasion-map-svg');
-    const mapChanged = !isUnchanged('map', [planet.name, gameState.multiverse, selectedRegionId, i18n.lang, gameState.invasion.conqueredRegions.join(), getConstellationEffect('c_invasion_cost'), getConstellationEffect('c_t13_hyper_conquest_efficiency')].join('|'));
+    const progSig = planet.regions.map(r => Math.floor(gameState.invasion.regionProgress[r.id] || 0)).join(',');
+    const mapChanged = !isUnchanged('map', [planet.name, gameState.multiverse, selectedRegionId, i18n.lang, gameState.invasion.conqueredRegions.join(), progSig, getConstellationEffect('c_invasion_cost'), getConstellationEffect('c_t13_hyper_conquest_efficiency')].join('|'));
     if (mapSvg && mapChanged) {
         mapSvg.innerHTML = '';
+        mapSvg.appendChild(buildRealisticMapBackdrop(planet));
+
+        let selectedPathEl = null;
         planet.regions.forEach(r => {
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path.setAttribute('id', `region-${r.id}`);
             path.setAttribute('d', r.d);
+            path.setAttribute('fill-rule', 'evenodd');
             path.setAttribute('class', 'region-path');
             
             const isConquered = gameState.invasion.conqueredRegions.includes(r.id);
@@ -5025,7 +5140,13 @@ function updateInvasionUI() {
             }
             if (selectedRegionId === r.id) {
                 path.classList.add('selected');
+                selectedPathEl = path;
             }
+
+            const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+            const pct = Math.floor(gameState.invasion.regionProgress[r.id] || (isConquered ? 100 : 0));
+            titleEl.textContent = `${i18n.getRegionName(r)} (${pct}%)`;
+            path.appendChild(titleEl);
             
             const onSelect = (e) => {
                 if (e) e.stopPropagation();
@@ -5034,6 +5155,29 @@ function updateInvasionUI() {
             path.onclick = onSelect;
             mapSvg.appendChild(path);
         });
+
+        // Target lock-on reticle on selected region
+        if (selectedPathEl && typeof selectedPathEl.getBBox === 'function') {
+            try {
+                const box = selectedPathEl.getBBox();
+                if (box.width > 0 && box.height > 0) {
+                    const cx = box.x + box.width / 2;
+                    const cy = box.y + box.height / 2;
+                    const ret = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    ret.setAttribute('class', 'map-reticle');
+                    ret.setAttribute('pointer-events', 'none');
+                    const r = 6;
+                    ret.innerHTML = `
+                        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" />
+                        <line x1="${cx - r - 3}" y1="${cy}" x2="${cx - 2}" y2="${cy}" />
+                        <line x1="${cx + 2}" y1="${cy}" x2="${cx + r + 3}" y2="${cy}" />
+                        <line x1="${cx}" y1="${cy - r - 3}" x2="${cx}" y2="${cy - 2}" />
+                        <line x1="${cx}" y1="${cy + 2}" x2="${cx}" y2="${cy + r + 3}" />
+                    `;
+                    mapSvg.appendChild(ret);
+                }
+            } catch (_) {}
+        }
     }
 
     // Dynamic region list generation
@@ -5121,6 +5265,7 @@ function updateInvasionUI() {
                     if (!gameState.invasion.conqueredRegions.includes(rData.id)) {
                         gameState.invasion.conqueredRegions.push(rData.id);
                         showToast('Region Conquered!', `${rData.name} has fallen. Buff applied: ${rData.buff}`);
+                        triggerInvasionConquestFX(planetData.color, false);
                         
                         // Spoils of War (c_energy_on_conquest: restores % Max Energy on region conquer)
                         const energyRestoreFrac = getConstellationEffect('c_energy_on_conquest') || 0;
@@ -5187,6 +5332,7 @@ function checkPlanetClear() {
     const allConquered = planet.regions.every(r => gameState.invasion.conqueredRegions.includes(r.id));
     
     if (allConquered) {
+        triggerInvasionConquestFX(planet.color, true);
         showToast('Planet Secured!', `${planet.name} is now under Raibos control.`);
         if (gameState.invasion.currentPlanet < planetsData.length - 1) {
             // Unlock next planet
