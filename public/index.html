@@ -6,8 +6,32 @@
     <title>Raibos Simulator</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="pixel.css">
+    <link rel="stylesheet" href="loading.css">
 </head>
 <body>
+    <div id="game-loading-screen" aria-label="게임 로딩 중">
+        <canvas id="loading-canvas"></canvas>
+        <div class="gls-content">
+            <div id="gls-title-box" class="gls-title-box">
+                <h1 id="gls-title" class="gls-title">RAIBOS SIMULATOR</h1>
+                <div class="gls-subtitle">COSMIC CLICKER UNIVERSE</div>
+            </div>
+            <div class="gls-bar-wrap">
+                <div class="gls-track-meta">
+                    <span id="gls-status">성운 항로 동기화 중...</span>
+                    <b id="gls-pct">0%</b>
+                </div>
+                <div class="gls-bar-frame">
+                    <div id="gls-bar-fill" class="gls-bar-fill"></div>
+                    <div id="gls-rocket-wrap" class="gls-rocket-wrap">
+                        <canvas id="gls-rocket-canvas" class="gls-rocket-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="gls-skip-hint">화면을 클릭하면 바로 시작합니다</div>
+        </div>
+    </div>
+
     <!-- Toast Notifications Container -->
     <div id="toast-container"></div>
 
@@ -353,6 +377,7 @@
         </div>
     </div>
 
+    <script src="loading.js"></script>
     <script src="pixel.js"></script>
     <script src="main.js"></script>
 </body>
