@@ -2564,8 +2564,11 @@ const achievementsData = [
                     prog = 100;
                     if (!gameState.invasion.conqueredRegions.includes(selectedRegionId)) {
                         gameState.invasion.conqueredRegions.push(selectedRegionId);
+                        const pData = planetsData[gameState.invasion.currentPlanet];
+                        if (pData) triggerInvasionConquestFX(pData.color, false);
                         recalculatePowers();
                         checkPlanetClear();
+                        updateUI();
                     }
                 }
                 gameState.invasion.regionProgress[selectedRegionId] = prog;
@@ -2658,7 +2661,7 @@ const achievementsData = [
         id: 'h3',
         title: 'Legendary Summoner',
         req: () => (gameState.activeSkills && (gameState.activeSkills.unlocked['sk_supernova'] > 0 || gameState.activeSkills.unlocked['sk_genesis'] > 0)),
-        desc: 'Extract a Legendary Active Skill (0.1% chance)',
+        desc: 'Extract a Legendary Active Skill (0.5% chance)',
         rewardDesc: '1 Free Legendary Dark Matter Asteroid & +5,000 RP',
         onUnlock: () => {
             if (gameState.asteroids) {
@@ -3160,7 +3163,7 @@ const i18n = {
 
         'h1': { title: '음속의 돌파', desc: '5,000 라이보스를 모으기 전에 100회 클릭', rewardDesc: '+500 라이보스 & 스킬 뽑기 +2회' },
         'h2': { title: '시간 사냥꾼', desc: '골든 크로노 라이보스 3회 포획', rewardDesc: '골든 라이보스 5분치 대량 생산 즉시 발동' },
-        'h3': { title: '전설의 소환사', desc: '0.1% 확률의 레전더리 액티브 스킬 획득', rewardDesc: '전설 암흑 물질 소행성 1개 & +5,000 RP' },
+        'h3': { title: '전설의 소환사', desc: '0.5% 확률의 레전더리 액티브 스킬 획득', rewardDesc: '전설 암흑 물질 소행성 1개 & +5,000 RP' },
         'h4': { title: '공허의 조련사', desc: '에픽 스킬 블랙홀 그라비톤 획득', rewardDesc: '침략 에너지 +1,000 & 스킬 뽑기 +3회' },
         'h5': { title: '풍요로운 인벤토리', desc: '액티브 스킬 50회 뽑기', rewardDesc: '+10,000 RP & 에너지 완전 충전' },
         'h6': { title: '붉은 폭풍', desc: '행성 침략에서 목성 도달', rewardDesc: '침략 에너지 +1,500 & +2,000 RP' },
@@ -3193,8 +3196,8 @@ const i18n = {
         'sk_chrono_burst': { name: '크로노 워프 드라이브', rarity: '고급', desc: '시공간 도약: 즉시 20초분의 초당 생산량 획득 및 5초간 에너지 회복 속도 5배' },
         'sk_orbital_strike': { name: '궤도 이온 캐논', rarity: '희귀', desc: '현재 침략 지역에 폭격: 침략 진행도 +15% 즉시 상승 & 에너지 250 즉시 충전' },
         'sk_blackhole': { name: '블랙홀 그라비톤', rarity: '에픽', desc: '10초간 미니 특이점 소환: 초당 15회 자동 클릭 & 전역 배수 3배 증폭' },
-        'sk_supernova': { name: '초신성 카타클리즘', rarity: '레전더리 (0.1%)', desc: '12초간 전역 배수 10배 폭증 & 현재 행성의 모든 지역 진행도 즉시 +25%!' },
-        'sk_genesis': { name: '창세의 빅뱅', rarity: '레전더리 (0.1%)', desc: '즉시 180초(3분)분의 초당 생산량 획득 & 다른 스킬의 쿨타임을 최대치의 50%만큼 감소! (창세의 빅뱅 제외)' }
+        'sk_supernova': { name: '초신성 카타클리즘', rarity: '레전더리 (0.5%)', desc: '12초간 전역 배수 10배 폭증 & 현재 행성의 모든 지역 진행도 즉시 +25%!' },
+        'sk_genesis': { name: '창세의 빅뱅', rarity: '레전더리 (0.5%)', desc: '즉시 180초(3분)분의 초당 생산량 획득 & 다른 스킬의 쿨타임을 최대치의 50%만큼 감소! (창세의 빅뱅 제외)' }
     },
     getSkillObjName(skill) {
         return (this.lang === 'ko' && this.skillsKo[skill.id]) ? this.skillsKo[skill.id].name : skill.name;
@@ -3370,9 +3373,10 @@ function getUpgradeCost(upg) {
     // Constellation Cost Reduction (c_cost & c_t13_quantum_god)
     const constelCostMult = (getConstellationEffect('c_cost') || 1) * (getConstellationEffect('c_t13_quantum_god') || 1);
 
-    scaling = 1 + (scaling - 1) * (1 - Math.min(0.6, costReduction));
+    const cappedCostReduction = Math.min(0.6, costReduction);
+    scaling = 1 + (scaling - 1) * (1 - cappedCostReduction);
     
-    return Math.floor(upg.baseCost * Math.pow(scaling, level) * constelCostMult);
+    return Math.max(1, Math.floor(upg.baseCost * Math.pow(scaling, level) * (1 - cappedCostReduction) * constelCostMult));
 }
 
 // 우주 저항: 배수가 10^start 를 넘으면 그 위로는 자릿수가 완만하게 늘어난다.
@@ -3631,7 +3635,7 @@ const ACTIVE_SKILL_POOL = [
         name: 'Orbital Ion Cannon',
         rarity: 'Rare',
         color: '#ffcc00',
-        weight: 14.8,
+        weight: 14.0,
         icon: '🛰️',
         cooldown: 25,
         duration: 0,
@@ -3677,7 +3681,7 @@ const ACTIVE_SKILL_POOL = [
         name: 'Supernova Cataclysm',
         rarity: 'Legendary',
         color: '#ff9900',
-        weight: 0.1, // 0.1%
+        weight: 0.5, // 0.5%
         icon: '💥',
         cooldown: 30,
         duration: 12,
@@ -3711,7 +3715,7 @@ const ACTIVE_SKILL_POOL = [
         name: 'Genesis Divine Big Bang',
         rarity: 'Legendary',
         color: '#00ffff',
-        weight: 0.1, // 0.1%
+        weight: 0.5, // 0.5%
         icon: '🌌',
         cooldown: 30,
         duration: 15,
@@ -3748,7 +3752,7 @@ function pullActiveSkill() {
     gameState.activeSkills.charges--;
     gameState.activeSkills.totalSkillPulls = (gameState.activeSkills.totalSkillPulls || 0) + 1;
 
-    // Weighted roll: 50%, 30%, 14.8%, 5.0%, 0.1%, 0.1%
+    // Weighted roll: 50%, 30%, 14%, 5.0%, 0.5%, 0.5%
     const totalWeight = ACTIVE_SKILL_POOL.reduce((acc, s) => acc + s.weight, 0);
     const rand = Math.random() * totalWeight;
     let cum = 0;
@@ -4450,8 +4454,23 @@ function showToast(title, body) {
 }
 
 // Rebirth
+function computeExpectedRebirthRP() {
+    const baseEarned = getPointsToEarn(gameState.totalRaibos);
+    if (baseEarned <= 0) return 0;
+    const astBuffs = getAsteroidBuffs();
+    const rpMult = (getConstellationEffect('c_rp') || 1)
+        * (getConstellationEffect('c_t9_rp_overflow') || 1)
+        * (getConstellationEffect('c_t12_singularity_harvester') || 1)
+        * (getConstellationEffect('c_t18_omniverse_warp') || 1)
+        * (getConstellationEffect('c_t19_godhead_harvest') || 1)
+        * astBuffs.rp;
+    const regionBonus = getConstellationEffect('c_region_rp') || 0;
+    const regionBonusRP = regionBonus * (gameState.invasion.conqueredRegions.length || 0);
+    return Math.floor((baseEarned + regionBonusRP) * softcap(rpMult * getRegionRpBonus(), ...BALANCE.rp));
+}
+
 function updateRebirthUI() {
-    let pointsToEarn = getPointsToEarn(gameState.totalRaibos);
+    let pointsToEarn = computeExpectedRebirthRP();
     document.getElementById('current-rp').innerText = formatNumber(gameState.rebirthPoints);
     document.getElementById('earn-rp').innerText = "+" + formatNumber(pointsToEarn);
     const koRb = i18n.lang === 'ko';
@@ -4481,15 +4500,10 @@ function updateRebirthUI() {
 }
 
 document.getElementById('rebirth-btn').addEventListener('click', () => {
-    let earned = getPointsToEarn(gameState.totalRaibos);
-    if (earned <= 0) return;
+    let totalEarnedRP = computeExpectedRebirthRP();
+    if (totalEarnedRP <= 0) return;
     
-    if (confirm(i18n.t('rebirth_confirm').replace('{0}', formatNumber(earned)))) {
-        const astBuffs = getAsteroidBuffs();
-        const rpMult = (getConstellationEffect('c_rp') || 1) * (getConstellationEffect('c_t9_rp_overflow') || 1) * (getConstellationEffect('c_t12_singularity_harvester') || 1) * (getConstellationEffect('c_t18_omniverse_warp') || 1) * (getConstellationEffect('c_t19_godhead_harvest') || 1) * astBuffs.rp;
-        const regionBonus = getConstellationEffect('c_region_rp') || 0;
-        const regionBonusRP = regionBonus * (gameState.invasion.conqueredRegions.length || 0);
-        const totalEarnedRP = Math.floor((earned + regionBonusRP) * softcap(rpMult * getRegionRpBonus(), ...BALANCE.rp));
+    if (confirm(i18n.t('rebirth_confirm').replace('{0}', formatNumber(totalEarnedRP)))) {
         gameState.rebirthPoints += totalEarnedRP;
         gameState.rebirthCount = (gameState.rebirthCount || 0) + 1;
 
@@ -5438,7 +5452,7 @@ const tutorialManager = {
             avatar: '⚡',
             titleEn: '3. Active Skills (2 Equip Slots)',
             titleKo: '3. 액티브 스킬 & 2개 장착 슬롯',
-            descEn: 'Gain free skill pull charges every 30s! Pull unique skills from Common up to 0.1% Legendary. You can equip up to 2 skills in the quick slots!',
+            descEn: 'Gain free skill pull charges every 30s! Pull unique skills from Common up to 0.5% Legendary. You can equip up to 2 skills in the quick slots!',
             descKo: '30초마다 스킬 뽑기 횟수가 1회 충전됩니다! 최대 2개의 스킬을 퀵슬롯에 장착하여 원할 때 강력한 액티브 효과를 발동할 수 있습니다.',
             hintEn: '👉 Extract a skill and equip it to your quick slots!',
             hintKo: '👉 스킬을 뽑고 최대 2개까지 자유롭게 장착/발동해보세요!',
